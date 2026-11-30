@@ -1,5 +1,7 @@
 # AI Game Studio
 
+> **Lava Runner V4 · 30.11.2026:** Der erste Lauf erklärt Spurwechsel, Sprung und Rutschen auf der Strecke. Im Ergebnis läuft der Countdown für den nächsten Start weiter. [Spielplan](docs/LAVA_RUNNER_PLAN.md) · [Teststand](docs/STATUS.md)
+
 > **Lava Runner V3 · 30.11.2026:** Die vorhandene Roblox-Map lässt sich jetzt mit dem Spielcode dieses Repos als lokale Studio-Datei bauen. V3 ergänzt eine Fortschrittsanzeige, persönliche Laufergebnisse und eigene Münzen für jeden Läufer. [Build, Tests und Veröffentlichung](docs/ROBLOX_WORKFLOW.md) · [Analyse der Roblox-Top-10](docs/ROBLOX_BENCHMARK_2026-11-30.md) · [Projektstatus](docs/STATUS.md)
 
 > **Update 21.10.2026:** Der Nutzer priorisiert inzwischen die Verbesserung seines **bestehenden Roblox-Runners im Subway-Surfers-Stil**. Auf dem Branch `feature/roblox-runner-gameplay-v2` werden erste Luau-Systeme für faire Wellen, Combo und Rush entwickelt. **Die lokale Roblox-Place wurde nicht eingesehen, nicht verändert und nicht getestet.** Für den nächsten lokalen Schritt: [Antigravity-Übergabe](docs/ANTIGRAVITY_NEXT.md), [Integrationsanleitung](games/roblox/lava-tower/runner-v2/README.md) und [aktueller Status](docs/STATUS.md). Die nachstehende Grundlagenbeschreibung bezieht sich auf den Stand vom 13.10.2026.

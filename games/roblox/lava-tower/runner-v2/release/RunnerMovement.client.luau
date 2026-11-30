@@ -26,8 +26,9 @@ local currentLane = 2 -- 1 = Left (-10), 2 = Center (0), 3 = Right (+10)
 local isRunning = false
 local baseSpeed = 34.0
 local currentSpeed = 34.0
-local isSliding = false
-local defaultHipHeight = 2.0
+local slidingHumanoid: Humanoid? = nil
+local standingHipHeight = 0.0
+local slideEndsAt = 0.0
 local slideDuration = 0.75
 
 -- Dynamic Camera & Speed Lines Polish
@@ -130,23 +131,24 @@ local function shiftLane(delta: number)
 end
 
 -- Slide
+local function stopSlide()
+	local humanoid = slidingHumanoid
+	slidingHumanoid = nil
+	if humanoid and humanoid.Parent then
+		humanoid.HipHeight = standingHipHeight
+	end
+end
+
 local function triggerSlide()
-	if isSliding or not isRunning then return end
+	if slidingHumanoid or not isRunning then return end
 	local _char, hum, _hrp = getCharacterParts()
 	if not hum or hum.Health <= 0 then return end
 
-	isSliding = true
-	defaultHipHeight = hum.HipHeight > 0.5 and hum.HipHeight or 2.0
-	hum.HipHeight = 0.3 -- Lowers collision box to slide under High Gates!
+	slidingHumanoid = hum
+	standingHipHeight = hum.HipHeight
+	slideEndsAt = os.clock() + slideDuration
+	hum.HipHeight = math.min(hum.HipHeight, 0.3)
 	swooshSound:Play()
-
-	task.spawn(function()
-		task.wait(slideDuration)
-		if hum and hum.Health > 0 then
-			hum.HipHeight = defaultHipHeight
-		end
-		isSliding = false
-	end)
 end
 
 -- Air-Dive Slam
@@ -214,17 +216,21 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 end)
 
 -- Mobile Swipe Gestures
-local touchStart: Vector2? = nil
+local activeTouch: InputObject? = nil
+local touchStart = Vector2.zero
 local touchTime = 0.0
 
 UserInputService.TouchStarted:Connect(function(touch: InputObject, gameProcessed: boolean)
-	if gameProcessed then return end
+	if gameProcessed or not isRunning or activeTouch then return end
+	activeTouch = touch
 	touchStart = Vector2.new(touch.Position.X, touch.Position.Y)
 	touchTime = os.clock()
 end)
 
 UserInputService.TouchEnded:Connect(function(touch: InputObject, gameProcessed: boolean)
-	if gameProcessed or not touchStart then return end
+	if activeTouch ~= touch then return end
+	activeTouch = nil
+	if gameProcessed or not isRunning then return end
 	local delta = Vector2.new(touch.Position.X, touch.Position.Y) - touchStart
 	local elapsed = os.clock() - touchTime
 
@@ -239,7 +245,6 @@ UserInputService.TouchEnded:Connect(function(touch: InputObject, gameProcessed: 
 			end
 		end
 	end
-	touchStart = nil
 end)
 
 -- Power-Up Listeners (Speed Boost)
@@ -290,6 +295,8 @@ if roundStateEvent then
 		if state == "RoundStart" or (state == "Active" and not isRunning and player:GetAttribute("LavaRunnerActive") == true) then
 			local _c, hum, hrp = getCharacterParts()
 			if not hum or hum.Health <= 0 or not hrp then return end
+			stopSlide()
+			activeTouch = nil
 			isRunning = true
 			currentLane = 2
 			if hum.WalkSpeed >= 30 then
@@ -300,13 +307,11 @@ if roundStateEvent then
 			currentSpeed = baseSpeed
 		elseif state == "Intermission" or state == "RoundEnd" or state == "RunResult" then
 			isRunning = false
+			stopSlide()
+			activeTouch = nil
 			targetFOV = 70.0
 			-- Restore normal camera for Safe Lobby
 			camera.CameraType = Enum.CameraType.Custom
-			local _char, hum, _hrp = getCharacterParts()
-			if hum then
-				hum.HipHeight = defaultHipHeight
-			end
 		end
 	end)
 end
@@ -323,11 +328,16 @@ RunService.RenderStepped:Connect(function(_dt: number)
 	local _char, hum, hrp = getCharacterParts()
 	if not hrp or not hum or hum.Health <= 0 then
 		isRunning = false
+		stopSlide()
+		activeTouch = nil
 		camera.CameraType = Enum.CameraType.Custom
 		for _, sl in speedLines do
 			sl.Frame.Visible = false
 		end
 		return
+	end
+	if slidingHumanoid and (slidingHumanoid ~= hum or os.clock() >= slideEndsAt) then
+		stopSlide()
 	end
 
 	local targetX = LANES[currentLane]

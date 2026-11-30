@@ -11,10 +11,13 @@ local Test = game:GetService("StudioTestService")
 local args = Test:GetTestArgs()
 if type(args) ~= "table" or args.name ~= "LavaRelease" then return end
 
-local reported, progressing = {}, {}
+local reported, progressing, skills, retired, countdowns = {}, {}, {}, {}, {}
 game.ReplicatedStorage.TemporaryReleaseCheck.OnServerEvent:Connect(function(player, message, ok)
     if message == "progress" then progressing[player] = true end
     if message == "result" then reported[player] = ok == true end
+    if message == "skills" then skills[player] = ok == true end
+    if message == "retired" then retired[player] = ok end
+    if message == "countdown" then countdowns[player] = true end
 end)
 
 local function layout()
@@ -70,6 +73,13 @@ local function runTwoPlayerChecks()
     dropAt(second, goal)
 end
 
+local firstCoin = workspace.Coins:WaitForChild("CourseCoin_1", 12)
+if not firstCoin then
+    Test:EndTest({passed = false, error = "Missing first course"})
+    return
+end
+local firstLayout = layout()
+
 if args.players == 2 then
     local ok, failure = pcall(runTwoPlayerChecks)
     if not ok then
@@ -85,19 +95,45 @@ repeat
     for _, player in ipairs(Players:GetPlayers()) do
         local stats = player:FindFirstChild("leaderstats")
         if stats then
-            local row = {wins = stats.Wins.Value, trackCoins = stats.Coins.Value - 250 * stats.Wins.Value, best = stats.HighDistance.Value, hud = reported[player] == true}
-            if row.wins == 1 and row.trackCoins > 0 and row.best == 560 and row.hud then passed += 1 end
+            local row = {
+                wins = stats.Wins.Value, trackCoins = stats.Coins.Value - 250 * stats.Wins.Value,
+                best = stats.HighDistance.Value, hud = reported[player] == true, skills = skills[player] == true,
+            }
+            if row.wins == 1 and row.trackCoins > 0 and row.best == 560 and row.hud
+                and (args.players == 2 or row.skills) then passed += 1 end
             table.insert(summary, row)
         end
     end
     if passed == args.players then
-        local before = layout()
-        local coin = workspace.Coins.CourseCoin_1
         local resetDeadline = os.clock() + 8
-        repeat task.wait(0.1) until not coin.Parent or os.clock() >= resetDeadline
+        repeat task.wait(0.1) until not firstCoin.Parent or os.clock() >= resetDeadline
         local replacement = workspace.Coins:FindFirstChild("CourseCoin_1")
-        local reset = replacement ~= nil and replacement ~= coin and replacement.CanTouch
-        Test:EndTest({passed = reset and layout() ~= before, players = summary, newRound = reset})
+        local reset = replacement ~= nil and replacement ~= firstCoin and replacement.CanTouch
+        local changed = layout() ~= firstLayout
+        local recovery = nil
+        if args.players == 1 and reset then
+            local ok, failure = pcall(function()
+                local player = Players:GetPlayers()[1]
+                waitFor(function() return countdowns[player] end, 3, "Missing countdown on the winning result")
+                waitFor(function() return player:GetAttribute("LavaRunnerActive") end, 8, "Missing second start")
+                local firstCharacter = player.Character
+                waitFor(function()
+                    return retired[player] == "practice"
+                end, 6, "Missing feedback after an unavoided practice obstacle")
+                assert(firstCharacter.Humanoid.Health == firstCharacter.Humanoid.MaxHealth, "Practice obstacle did damage")
+                local root = firstCharacter.HumanoidRootPart
+                root:SetNetworkOwner(nil)
+                root.CFrame = CFrame.new(0, -6, 40)
+                root.AssemblyLinearVelocity = Vector3.zero
+                waitFor(function() return retired[player] == "fall" end, 4, "Missing personal fall result")
+                waitFor(function()
+                    return player.Character ~= firstCharacter and player:GetAttribute("LavaRunnerActive")
+                end, 8, "No new start after falling")
+            end)
+            recovery = if ok then true else tostring(failure)
+        end
+        Test:EndTest({passed = reset and changed and (args.players == 2 or recovery == true),
+            players = summary, newRound = reset, recovery = recovery})
         return
     end
     if os.clock() >= deadline then
@@ -122,18 +158,38 @@ local remotes = game.ReplicatedStorage:WaitForChild("Remotes")
 local check = game.ReplicatedStorage:WaitForChild("TemporaryReleaseCheck")
 local status = player:WaitForChild("PlayerGui"):WaitForChild("RunnerChampions_HUD"):WaitForChild("StatusBanner")
 local coins = workspace:WaitForChild("Coins")
-local waveZs = {100, 55, 15, -25, -65, -112, -158, -198, -240, -280, -320, -360}
+local waveZs = {-65, -112, -158, -198, -240, -280, -320, -360}
 local character = player.Character or player.CharacterAdded:Wait()
 local root = character:WaitForChild("HumanoidRootPart")
 local humanoid = character:WaitForChild("Humanoid")
 local sawProgress = false
+local stageHints, practiceHits = {}, {}
+local roundsStarted = 0
 
-remotes.RoundStateEvent.OnClientEvent:Connect(function(state, result)
-    if state == "Active" and not sawProgress then
+remotes.PlayerActionEvent.OnClientEvent:Connect(function(action, name)
+    if action == "PracticeHit" then
+        if roundsStarted == 1 then practiceHits[name] = true end
+        if roundsStarted == 2 and name == "lanes" then check:FireServer("retired", "practice") end
+    end
+end)
+
+remotes.RoundStateEvent.OnClientEvent:Connect(function(state, result, _lava, stage)
+    if state == "RoundStart" then roundsStarted += 1 end
+    if state == "Intermission" and roundsStarted == 1 then
+        task.defer(function()
+            local label = status.WaveLabel.Text
+            if string.find(label, "Ziel erreicht · Neu in", 1, true) then check:FireServer("countdown") end
+        end)
+    end
+    if state == "Active" then
         task.defer(function()
             if not sawProgress and status.TrackProgress.Fill.Size.X.Scale > 0 then
                 sawProgress = true
                 check:FireServer("progress")
+            end
+            if stage == "lanes" or stage == "jump" or stage == "slide" then
+                local number = if stage == "lanes" then 1 elseif stage == "jump" then 2 else 3
+                if string.find(status.WaveLabel.Text, "Übung " .. number, 1, true) then stageHints[stage] = true end
             end
         end)
     elseif state == "RunResult" and result.won then
@@ -141,6 +197,11 @@ remotes.RoundStateEvent.OnClientEvent:Connect(function(state, result)
             local ok = sawProgress and status.TrackProgress.Fill.Size.X.Scale == 1
                 and string.find(status.WaveLabel.Text, "Ziel erreicht", 1, true) ~= nil
             check:FireServer("result", ok)
+        end)
+    elseif state == "RunResult" and result.failure == "fall" then
+        task.defer(function()
+            local title = status.WaveLabel.Text
+            if string.find(title, "Von der Strecke gefallen", 1, true) then check:FireServer("retired", "fall") end
         end)
     end
 end)
@@ -157,17 +218,38 @@ local function waitForZ(z)
     until false
 end
 
-local function changeLane(targetX)
-    if math.abs(targetX - root.Position.X) < 2 then return end
-    local key = if targetX < root.Position.X then Enum.KeyCode.A else Enum.KeyCode.D
+local function tap(key)
     inputs:SendKey(true, key, false)
-    task.wait(0.04)
-    inputs:SendKey(false, key, false)
-    task.wait(0.3)
+    task.delay(0.05, function() inputs:SendKey(false, key, false) end)
+end
+
+local function changeLane(targetX)
+    for _ = 1, 2 do
+        if math.abs(targetX - root.Position.X) < 2 then break end
+        tap(if targetX < root.Position.X then Enum.KeyCode.A else Enum.KeyCode.D)
+        task.wait(0.21)
+    end
     assert(math.abs(root.Position.X - targetX) < 2, "Lane did not hold")
 end
 
 waitForZ(145)
+waitForZ(115)
+changeLane(-10)
+waitForZ(79)
+changeLane(0)
+waitForZ(51)
+local groundY = root.Position.Y
+tap(Enum.KeyCode.Space)
+waitForZ(41)
+local jumped = root.Position.Y > groundY + 4
+waitForZ(0)
+tap(Enum.KeyCode.S)
+task.wait(0.12)
+local slid = humanoid.HipHeight < 0.5
+waitForZ(-24)
+check:FireServer("skills", jumped and slid and stageHints.lanes and stageHints.jump and stageHints.slide
+    and not next(practiceHits))
+
 for _, z in ipairs(waveZs) do
     waitForZ(z + 25)
     local guide = nil

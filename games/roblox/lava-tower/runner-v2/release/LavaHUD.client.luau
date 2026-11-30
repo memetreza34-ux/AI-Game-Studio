@@ -97,7 +97,7 @@ waveLabel.BackgroundTransparency = 1
 waveLabel.TextColor3 = Color3.fromRGB(0, 230, 255)
 waveLabel.Font = Enum.Font.GothamBold
 waveLabel.TextSize = 13
-waveLabel.Text = "⏳ SAFE LOBBY: Warten auf nächste Runde..."
+waveLabel.Text = "Der nächste Lauf startet gleich"
 waveLabel.Parent = topFrame
 
 local statusLabel = Instance.new("TextLabel")
@@ -132,12 +132,15 @@ topFrame.Parent = screenGui
 local powerUpFrame = Instance.new("Frame")
 powerUpFrame.Name = "PowerUpFrame"
 powerUpFrame.AnchorPoint = Vector2.new(0.5, 0)
-powerUpFrame.Size = UDim2.new(0, 360, 0, 30)
+powerUpFrame.Size = UDim2.new(0.92, 0, 0, 30)
 powerUpFrame.Position = UDim2.new(0.5, 0, 0, 141)
 powerUpFrame.BackgroundColor3 = Color3.fromRGB(15, 17, 22)
 powerUpFrame.BackgroundTransparency = 0.3
 powerUpFrame.BorderSizePixel = 0
 powerUpFrame.Visible = false
+local powerUpSize = Instance.new("UISizeConstraint")
+powerUpSize.MaxSize = Vector2.new(360, 30)
+powerUpSize.Parent = powerUpFrame
 
 local puCorner = Instance.new("UICorner")
 puCorner.CornerRadius = UDim.new(0, 8)
@@ -158,14 +161,19 @@ powerUpFrame.Parent = screenGui
 -- 3. COMBO & REWARD POPUP NOTIFICATION
 local comboLabel = Instance.new("TextLabel")
 comboLabel.Name = "ComboLabel"
-comboLabel.Size = UDim2.new(0, 420, 0, 44)
-comboLabel.Position = UDim2.new(0.5, -210, 0.32, 0)
+comboLabel.AnchorPoint = Vector2.new(0.5, 0)
+comboLabel.Size = UDim2.new(0.92, 0, 0, 44)
+comboLabel.Position = UDim2.fromScale(0.5, 0.32)
 comboLabel.BackgroundTransparency = 1
 comboLabel.TextColor3 = Color3.fromRGB(255, 230, 0)
 comboLabel.Font = Enum.Font.GothamBlack
 comboLabel.TextSize = 20
 comboLabel.Text = ""
 comboLabel.Visible = false
+comboLabel.TextWrapped = true
+local comboSize = Instance.new("UISizeConstraint")
+comboSize.MaxSize = Vector2.new(420, 44)
+comboSize.Parent = comboLabel
 comboLabel.Parent = screenGui
 
 local function showPopup(text: string, color: Color3)
@@ -461,32 +469,86 @@ feverFrame.Parent = screenGui
 
 -- 9. NETWORK EVENT LISTENERS
 local hasResult = false
-local function controlsHint(): string
-	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-		return "Wische seitlich · hoch springen · runter rutschen"
+local raceActive = false
+local resultTitle = ""
+local stageNames = {lanes = "Spur wechseln", jump = "Über die Hürde springen", slide = "Unter der Schranke rutschen"}
+local keyboardHints = {lanes = "A/D · Folge der Münzspur", jump = "Leertaste · Spring kurz vor der Hürde", slide = "S · Rutsch kurz vor der Schranke"}
+local touchHints = {lanes = "Wische zur Seite · Folge den Münzen", jump = "Wische kurz vor der Hürde nach oben", slide = "Wische kurz vor der Schranke nach unten"}
+local lossTitles = {lava = "Die Lava hat dich eingeholt", obstacle = "Am Hindernis ausgeschieden", fall = "Von der Strecke gefallen", time = "Zeit abgelaufen"}
+
+local function controlsHint(stage: string): string
+	local hints = if UserInputService.PreferredInput == Enum.PreferredInput.Touch then touchHints else keyboardHints
+	return hints[stage] or ""
+end
+
+local shopScale = Instance.new("UIScale", shopBar)
+local rebirthScale = Instance.new("UIScale", modalRebirth)
+local petsScale = Instance.new("UIScale", modalPets)
+local lobbyButtons = {giftButton, btnOpenRebirth, btnOpenPets}
+local wideSizes = {130, 160, 160}
+local widePositions = {
+	UDim2.fromOffset(20, 68), UDim2.new(1, -180, 0, 68), UDim2.new(1, -180, 0, 116),
+}
+
+local function fitView()
+	local size = screenGui.AbsoluteSize
+	if size.X <= 0 or size.Y <= 0 then return end
+	local narrow = size.X < 820 or UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	topFrame.Position = UDim2.new(0.5, 0, 0, if narrow then 12 else 68)
+	powerUpFrame.Position = UDim2.new(0.5, 0, 0, if narrow then 84 else 141)
+	shopBar.AnchorPoint = if narrow then Vector2.new(0.5, 1) else Vector2.zero
+	shopBar.Position = if narrow then UDim2.new(0.5, 0, 1, -12) else UDim2.new(0, 20, 1, -72)
+	shopScale.Scale = math.min(1, (size.X - 24) / 480)
+	rebirthScale.Scale = math.min(1, (size.X - 24) / 460, (size.Y - 24) / 360)
+	petsScale.Scale = math.min(1, (size.X - 24) / 520, (size.Y - 24) / 380)
+	for index, button in ipairs(lobbyButtons) do
+		button.Size = if narrow then UDim2.new(0.3, 0, 0, 38) else UDim2.fromOffset(wideSizes[index], 42)
+		button.Position = if narrow then UDim2.new(0.034 + (index - 1) * 0.316, 0, 0, 87) else widePositions[index]
+		button.TextSize = if narrow then 10 else 13
+		button.Visible = not narrow or not raceActive
 	end
-	return "A/D Spur · Leertaste springen · S rutschen"
+end
+
+local function showWaitingForNextRace()
+	if not raceActive and not hasResult and workspace:GetAttribute("LavaRunnerRaceInProgress") == true then
+		waveLabel.Text = "Auf der Strecke läuft gerade eine Runde"
+		statusLabel.Text = "Du startest bei der nächsten Runde."
+	end
 end
 
 if roundStateEvent then
 	roundStateEvent.OnClientEvent:Connect(function(state: unknown, p1: unknown, p2: unknown, p3: unknown)
 		if state == "Intermission" then
-			hasResult = false
-			progressFill.Size = UDim2.fromScale(0, 1)
-			waveLabel.Text = string.format("Nächster Lauf in %s s", tostring(p1))
-			waveLabel.TextColor3 = Color3.fromRGB(0, 220, 255)
-			statusLabel.Text = controlsHint()
-			bannerStroke.Color = Color3.fromRGB(0, 170, 255)
+			raceActive = false
+			if hasResult then
+				waveLabel.Text = string.format("%s · Neu in %s s", resultTitle, tostring(p1))
+			else
+				progressFill.Size = UDim2.fromScale(0, 1)
+				waveLabel.Text = string.format("Nächster Lauf in %s s", tostring(p1))
+				waveLabel.TextColor3 = Color3.fromRGB(0, 220, 255)
+				statusLabel.Text = "Erreiche das Ziel vor der Lava."
+				bannerStroke.Color = Color3.fromRGB(0, 170, 255)
+			end
 			powerUpFrame.Visible = false
 			feverFrame.Visible = false
+			fitView()
 		elseif state == "RoundStart" then
 			hasResult = false
+			raceActive = true
+			modalRebirth.Visible = false
+			modalPets.Visible = false
 			progressFill.Size = UDim2.fromScale(0, 1)
-			waveLabel.Text = "Folge der Münzspur bis zum Ziel"
-			waveLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
-			statusLabel.Text = controlsHint()
-			bannerStroke.Color = Color3.fromRGB(255, 50, 50)
+			waveLabel.Text = "Übung 1/3 · Spur wechseln"
+			waveLabel.TextColor3 = Color3.fromRGB(255, 170, 0)
+			statusLabel.Text = controlsHint("lanes")
+			bannerStroke.Color = Color3.fromRGB(255, 100, 0)
+			fitView()
 		elseif state == "Active" then
+			if not raceActive then
+				raceActive = true
+				hasResult = false
+				fitView()
+			end
 			local character = localPlayer.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			if not root or not root:IsA("BasePart") then return end
@@ -494,20 +556,32 @@ if roundStateEvent then
 			local lavaDistance = math.max(0, math.floor((tonumber(p2) or root.Position.Z) - root.Position.Z - 5))
 			progressFill.Size = UDim2.fromScale(distance / GameConfig.TRACK_LENGTH, 1)
 			progressFill.BackgroundColor3 = if lavaDistance < 18 then Color3.fromRGB(255, 86, 66) else Color3.fromRGB(255, 174, 88)
-			waveLabel.Text = string.format("%d%% bis zum Ziel  ·  %s s", math.floor(100 * distance / GameConfig.TRACK_LENGTH), tostring(p1))
-			statusLabel.Text = if distance < 65 then controlsHint() else string.format("Lava %d Studs hinter dir", lavaDistance)
+			local stage = if typeof(p3) == "string" then p3 else "race"
+			local tutorialLabel = stageNames[stage]
+			if tutorialLabel then
+				local stageNumber = if stage == "lanes" then 1 elseif stage == "jump" then 2 else 3
+				waveLabel.Text = string.format("Übung %d/3 · %s", stageNumber, tutorialLabel)
+				statusLabel.Text = controlsHint(stage)
+			else
+				local label = if stage == "sprint" then "Zielsprint" else "Bis zum Ziel"
+				waveLabel.Text = string.format("%s · %d%% · %s s", label, math.floor(100 * distance / GameConfig.TRACK_LENGTH), tostring(p1))
+				statusLabel.Text = string.format("Lava %d Studs hinter dir", lavaDistance)
+			end
 			waveLabel.TextColor3 = Color3.fromRGB(255, 170, 0)
 			bannerStroke.Color = Color3.fromRGB(255, 100, 0)
 		elseif state == "RunResult" and typeof(p1) == "table" then
 			hasResult = true
+			raceActive = false
 			local distance = tonumber(p1.distance) or 0
 			progressFill.Size = UDim2.fromScale(math.clamp(distance / GameConfig.TRACK_LENGTH, 0, 1), 1)
-			waveLabel.Text = if p1.won then "Ziel erreicht  ·  +250 Münzen und 5 Gems" else "Lauf beendet"
+			resultTitle = if p1.won then "Ziel erreicht" else lossTitles[tostring(p1.failure)] or "Lauf beendet"
+			waveLabel.Text = if p1.won then resultTitle .. " · +250 Münzen und 5 Gems" else resultTitle
 			statusLabel.Text = string.format("%d Studs  ·  %d Münzen im Lauf%s", distance, tonumber(p1.coins) or 0, if p1.newBest then "  ·  BESTLEISTUNG" else "")
 			waveLabel.TextColor3 = Color3.fromRGB(255, 215, 118)
 			bannerStroke.Color = Color3.fromRGB(255, 180, 80)
 			powerUpFrame.Visible = false
 			feverFrame.Visible = false
+			fitView()
 		elseif state == "RoundEnd" and not hasResult then
 			waveLabel.Text = tostring(p1)
 			waveLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
@@ -556,6 +630,8 @@ if playerActionEvent then
 		elseif action == "ObstacleStun" then
 			feverFrame.Visible = false
 			showPopup(string.format("Hindernis getroffen · -%d HP", tonumber(p1) or 0), Color3.fromRGB(255, 80, 65))
+		elseif action == "PracticeHit" and typeof(p1) == "string" then
+			showPopup(controlsHint(p1), Color3.fromRGB(160, 242, 255))
 		elseif action == "RebirthCelebration" then
 			showPopup(string.format("👑 REBIRTH #%s FREIGESCHALTET! +%s GEMS! 👑", tostring(p1), tostring(p2)), Color3.fromRGB(255, 215, 0))
 		elseif action == "PlaytimeClaimSuccess" then
@@ -565,4 +641,9 @@ if playerActionEvent then
 end
 
 screenGui.Parent = playerGui
+screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitView)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(fitView)
+workspace:GetAttributeChangedSignal("LavaRunnerRaceInProgress"):Connect(showWaitingForNextRace)
+fitView()
+showWaitingForNextRace()
 print("[LavaHUD] Runner Champions: Lava Rush HUD loaded successfully.")

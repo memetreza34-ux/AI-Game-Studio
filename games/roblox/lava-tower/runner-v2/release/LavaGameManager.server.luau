@@ -11,6 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local DataStoreService = game:GetService("DataStoreService")
 
+Players.RespawnTime = 2.5
+
 local RACER_COLLISION_GROUP = "LavaRunnerRacers"
 if not PhysicsService:IsCollisionGroupRegistered(RACER_COLLISION_GROUP) then
 	PhysicsService:RegisterCollisionGroup(RACER_COLLISION_GROUP)
@@ -82,7 +84,7 @@ export type PlayerState = {
 }
 
 local playerStates: {[Player]: PlayerState} = {}
-type Run = {character: Model, root: BasePart, humanoid: Humanoid, distance: number, coins: number}
+type Run = {character: Model, root: BasePart, humanoid: Humanoid, distance: number, coins: number, failure: string?}
 local runs: {[Player]: Run} = {}
 
 local function getOrCreateState(player: Player): PlayerState
@@ -330,6 +332,8 @@ local function handleObstacleHit(player: Player, _obstacle: BasePart, damageAmou
 	end
 
 	hum:TakeDamage(damageAmount)
+	local run = runs[player]
+	if run and hum.Health <= 0 then run.failure = "obstacle" end
 	state.comboStreak = 0
 
 	if playerActionEvent then
@@ -341,10 +345,12 @@ end
 if chasingLava then
 	chasingLava.Touched:Connect(function(hit: BasePart)
 		local char = hit.Parent
-		if not char then return end
-		local hum = char:FindFirstChild("Humanoid") :: Humanoid?
-		if hum and hum.Health > 0 then
-			hum.Health = 0
+		if not char or not char:IsA("Model") then return end
+		local player = Players:GetPlayerFromCharacter(char)
+		local run = player and runs[player]
+		if run and run.character == char and run.humanoid.Health > 0 then
+			run.failure = "lava"
+			run.humanoid.Health = 0
 		end
 	end)
 end
@@ -383,7 +389,9 @@ local function finishRun(player: Player, won: boolean)
 		run.humanoid.JumpPower = 50
 	end
 	if roundStateEvent then
-		roundStateEvent:FireClient(player, "RunResult", {won = won, distance = distance, coins = run.coins, newBest = newBest})
+		roundStateEvent:FireClient(player, "RunResult", {
+			won = won, distance = distance, coins = run.coins, newBest = newBest, failure = run.failure,
+		})
 	end
 end
 
@@ -663,11 +671,16 @@ local function setupRoundTriggers(obstacles: {[BasePart]: number}, coins: {BaseP
 	end
 	for obstacle, damage in pairs(obstacles) do
 		local hitPlayers: {[Player]: boolean} = {}
+		local practiceAction = obstacle:GetAttribute("PracticeAction")
 		obstacle.Touched:Connect(function(hit: BasePart)
 			local player = coursePlayer(hit)
 			if not player or hitPlayers[player] then return end
 			hitPlayers[player] = true
-			handleObstacleHit(player, obstacle, damage)
+			if typeof(practiceAction) == "string" then
+				if playerActionEvent then playerActionEvent:FireClient(player, "PracticeHit", practiceAction) end
+			else
+				handleObstacleHit(player, obstacle, damage)
+			end
 		end)
 	end
 end
@@ -728,7 +741,7 @@ task.spawn(function()
 			chasingLava.Position = Vector3.new(0, 14, LAVA_START_Z)
 		end
 
-		for t = 6, 1, -1 do
+		for t = 4, 1, -1 do
 			if roundStateEvent then
 				roundStateEvent:FireAllClients("Intermission", t)
 			end
@@ -743,6 +756,7 @@ task.spawn(function()
 			local state = getOrCreateState(player)
 			if char and hrp and hum and hum.Health > 0 then
 				hrp.CFrame = CFrame.new(TRACK_START)
+				hrp.AssemblyLinearVelocity = Vector3.zero
 				hum.WalkSpeed = GameConfig.getUpgradeValue("BaseSpeed", state.upgrades.BaseSpeed or 0)
 				hum.UseJumpPower = true
 				hum.JumpPower = GameConfig.getUpgradeValue("JumpPower", state.upgrades.JumpPower or 0)
@@ -752,7 +766,8 @@ task.spawn(function()
 		end
 
 		-- 3. Active Round
-		roundActive = true
+		roundActive = next(runs) ~= nil
+		Workspace:SetAttribute("LavaRunnerRaceInProgress", roundActive)
 		if roundStateEvent then
 			for player in pairs(runs) do roundStateEvent:FireClient(player, "RoundStart") end
 		end
@@ -775,39 +790,35 @@ task.spawn(function()
 				end
 				if player.Character ~= run.character or run.humanoid.Health <= 0 then
 					finishRun(player, false)
+				elseif run.root.Position.Y < 0 then
+					run.failure = "fall"
+					run.humanoid.Health = 0
+					finishRun(player, false)
 				end
 			end
 
-			local waveName = "Startbereich: Folge der Münzspur"
-			if currentLavaZ < -280 then
-				waveName = "❄️ Zone 2: Cyber-Ice Zielsprint!"
-			elseif currentLavaZ < -195 then
-				waveName = "❄️ Zone 2: Wechselnde Hindernisse"
-			elseif currentLavaZ < -70 then
-				waveName = "Münz-Oase"
-			elseif currentLavaZ < 30 then
-				waveName = "Highway: Halte Ausschau nach der freien Spur"
-			end
-
 			if roundStateEvent then
-				for player in pairs(runs) do
-					roundStateEvent:FireClient(player, "Active", math.max(0, math.ceil(roundDuration - elapsed)), currentLavaZ, waveName)
+				for player, run in pairs(runs) do
+					roundStateEvent:FireClient(player, "Active", math.max(0, math.ceil(roundDuration - elapsed)),
+						currentLavaZ, RunnerCourse.getStage(run.distance))
 				end
 			end
 		end
 
 		-- 4. Round End
 		roundActive = false
-		for player in pairs(runs) do finishRun(player, false) end
+		Workspace:SetAttribute("LavaRunnerRaceInProgress", false)
+		for player, run in pairs(runs) do
+			run.failure = "time"
+			finishRun(player, false)
+		end
 		if roundStateEvent then
 			if roundWinner then
 				roundStateEvent:FireAllClients("RoundEnd", string.format("★ %s HAT DEN GIPFEL ERREICHT! (+250 Münzen, +5 Gems) ★", roundWinner))
 			else
-				roundStateEvent:FireAllClients("RoundEnd", "Die Lavawelle hat den Highway eingeholt!")
+				roundStateEvent:FireAllClients("RoundEnd", "Die Runde ist vorbei")
 			end
 		end
-
-		task.wait(4.0)
 
 		-- Return Survivors to Lobby
 		for _, player in Players:GetPlayers() do

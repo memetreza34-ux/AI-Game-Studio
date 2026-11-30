@@ -8,11 +8,16 @@ type CourseConfig = {
     BASE_RUN_SPEED: number,
 }
 
-local WAVE_DISTANCES = {50, 95, 135, 175, 215, 262, 308, 348, 390, 430, 470, 510}
+local PRACTICE = {
+    {kind = "block", action = "lanes", distance = 60, lane = 0, coinLane = -1},
+    {kind = "jump", action = "jump", distance = 110, lane = 0, coinLane = 0},
+    {kind = "slide", action = "slide", distance = 163, lane = 0, coinLane = 0},
+}
+local WAVE_DISTANCES = {215, 262, 308, 348, 390, 430, 470, 510}
 local COURSE_TIERS = {
     {afterSeconds = 0, speed = 34, gapSeconds = 1.2, patterns = {"single", "jump", "coins"}},
-    {afterSeconds = 5, speed = 34, gapSeconds = 1.2, patterns = {"single", "double", "jump", "slide"}},
-    {afterSeconds = 10, speed = 34, gapSeconds = 1.2, patterns = {"double", "jump", "slide", "mixed"}},
+    {afterSeconds = 7, speed = 34, gapSeconds = 1.2, patterns = {"single", "double", "jump", "slide"}},
+    {afterSeconds = 11, speed = 34, gapSeconds = 1.2, patterns = {"double", "jump", "slide", "mixed"}},
 }
 
 local function getTemplate(parent: Instance, folderName: string, partName: string): BasePart
@@ -24,12 +29,22 @@ end
 
 local RunnerCourse = {}
 
+function RunnerCourse.getStage(distance: number): string
+    for _, step in ipairs(PRACTICE) do
+        if distance < step.distance + 9 then return step.action end
+    end
+    return if distance >= 475 then "sprint" else "race"
+end
+
 function RunnerCourse.new(obstacles: Instance, coins: Instance, config: CourseConfig)
     local templates: {[string]: BasePart} = {
         block = getTemplate(obstacles, "Monoliths", "Monolith_1"),
         jump = getTemplate(obstacles, "Hurdles", "Hurdle_1"),
         slide = getTemplate(obstacles, "HighGates", "Gate_1"),
     }
+    templates.jump.Color = Color3.fromRGB(255, 180, 62)
+    templates.slide.Color = Color3.fromRGB(74, 224, 255)
+    templates.slide.Position += Vector3.new(0, 2.75, 0)
     local originalCoin = coins:FindFirstChild("Coin_1")
     assert(originalCoin and originalCoin:IsA("BasePart"), "Missing runner coin template")
     local coinTemplate = originalCoin:Clone()
@@ -48,6 +63,23 @@ function RunnerCourse.new(obstacles: Instance, coins: Instance, config: CourseCo
 
         for distance = 10, 30, 10 do
             addCoin(0, config.TRACK_START_Z - distance)
+        end
+        addCoin(-1, config.TRACK_START_Z - 42)
+        addCoin(-1, config.TRACK_START_Z - 50)
+
+        for _, step in ipairs(PRACTICE) do
+            local template = templates[step.kind]
+            local z = config.TRACK_START_Z - step.distance
+            local part = template:Clone()
+            part.Name = "Practice_" .. step.action
+            part.Position = Vector3.new(config.LANES[step.lane + 2], template.Position.Y, z)
+            part.CanCollide = false
+            part.CanTouch = true
+            part.Transparency = 0.18
+            part:SetAttribute("PracticeAction", step.action)
+            hits[part] = 0
+            addCoin(step.coinLane, z + 6)
+            addCoin(step.coinLane, z - 7)
         end
 
         for index, distance in ipairs(WAVE_DISTANCES) do

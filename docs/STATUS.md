@@ -1,5 +1,14 @@
 # Aktueller Projektstatus
 
+## Lava Runner V4 · 30.11.2026
+
+- Der [Spielplan](LAVA_RUNNER_PLAN.md) legt den gemeinsamen Hauptmodus, den Streckenaufbau, die Progression, denkbare weitere Modi und die Abnahme fest.
+- V4 beginnt mit Spurwechsel, Sprung und Rutschen in drei festen Übungen. Übungsberührungen geben Hinweise. Danach folgen zufällige Wellen mit einer erreichbaren Münzspur. Die Schranken hängen 2,75 Studs höher. Ergebnis und Countdown bleiben zusammen sichtbar. Nach Ende der gemeinsamen Runde startet der nächste Lauf nach vier Sekunden.
+- Im Studio-Solotest der exportierten V4-Datei wurden alle drei Übungen per Tastatur ohne Übungstreffer absolviert. Das Ziel wurde mit 31 Streckenmünzen, 560 Studs und einem Sieg erreicht. Im Ergebnis erschien der Countdown. In der Folgerunde löste ein Übungstreffer den Hinweis aus und ließ die Lebenspunkte unverändert. Ein simulierter Sturz zeigte das persönliche Ergebnis. Der nächste Start nach dem Respawn war bestätigt.
+- Im gezielten Studio-Zweispielertest sammelten beide dieselbe Münze jeweils für sich und erreichten unabhängig das Ziel. Der Test positionierte beide Avatare. Ein kompletter gemeinsamer Lauf mit zwei Menschen steht aus.
+- Die Studio-Prüfung mit 50 Seeds bestätigte 50 unterschiedliche Layouts und bei allen 400 Wellen eine freie Münzspur, die höchstens eine Spur vom vorigen Münzweg entfernt lag. Im simulierten iPhone-Querformat passten Anzeige und Shop in den sichtbaren Bereich. Die Steuerungshilfe zeigte Wischgesten.
+- Vor der öffentlichen Veröffentlichung gehören echte Handy- und Erstspielertests, private Überprüfung der Datenspeicherung sowie die Asset- und Zielgruppenfreigabe zur Abnahme.
+
 ## Lava Runner V3 · 30.11.2026
 
 - Die Kopie der vorhandenen Lava-Runner-Map enthält faire Hinderniswellen, Hinweise für den Einstieg, Fortschritt bis zum Ziel, den richtigen Lava-Abstand und persönliche Laufergebnisse. Freunde können die gleichen Münzen jeweils für sich sammeln und unabhängig voneinander ins Ziel kommen.
