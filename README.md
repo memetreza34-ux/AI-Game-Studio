@@ -19,6 +19,8 @@
 | Was ist als Nächstes dran? | [Roadmap](docs/ROADMAP.md) und [GitHub Issues](https://github.com/memetreza34-ux/AI-Game-Studio/issues) |
 | Welche Plattform und warum? | [Plattformvergleich](docs/PLATFORM_STRATEGY.md) |
 | Welche Spielidee zuerst? | [Bewertung von Spielideen](docs/IDEA_SELECTION.md) |
+| Wie entwerfen und testen wir Roblox-Spiele? | [Roblox-Handbuch](docs/roblox/PLAYBOOK.md) und [Videothek](docs/roblox/VIDEO_LIBRARY.md) |
+| Welche Tipps gelten auch für andere Engines und Plattformen? | [Spieleentwicklung mit 100 Videoquellen, Tools und eigenen Spieltests](docs/games/README.md) |
 | Wie arbeiten Codex, Claude und andere Agents? | **[AGENTS.md](AGENTS.md)** und [KI-Arbeitsablauf](docs/AI_WORKFLOW.md) |
 | Wie verbinden wir die Editoren? | [Entwicklungsumgebung](docs/SETUP.md) |
 | Wie speichern wir Projekte/Code? | [Technische Struktur](docs/TECHNICAL_ARCHITECTURE.md) |

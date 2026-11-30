@@ -1,0 +1,34 @@
+# Plattformen, Werkzeuge und Agenten für Spiele
+
+Vergleich für kleine Runner, Plattformspiele und kurze Arcade-Runden. Stand 30. November 2026. Für Plattformwahl zählen zuerst Zielgerät, Spielmodus und der kürzeste Weg zu einem echten Playtest.
+
+| Ziel | Einstieg | Was im Werkzeug verifiziert werden muss |
+| --- | --- | --- |
+| Roblox mit Freunden | Roblox Studio, Luau, Studio-MCP und Rojo bei dateibasierten Skripten | Zwei Clients in derselben Runde, Touch-Steuerung, Replikation und persönliches Ergebnis. Prüfe anschließend im Creator Dashboard das Publikum. [Studio](https://create.roblox.com/docs/studio/setup) · [Studio-MCP](https://create.roblox.com/docs/studio/mcp) · [Dateibasierte Abläufe](https://create.roblox.com/docs/projects/file-based-workflows) |
+| Eigenes 2D-Spiel für Desktop oder Web | Godot, GDScript, Input Map, Szenen, Signale und Export-Presets | Tastatur und Controller lokal, Szenenwechsel, zweiter Start aus sauberem Profil. Web-Export im echten Browser öffnen und Audio, Eingaben und Ladezeit prüfen. [Erstes 2D-Spiel](https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html) · [Kommandozeile](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html) · [Web-Export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) |
+| Größeres 2D-/3D-Projekt mit C# | Unity, Input System, Profiler und Build Profiles | Trefferflächen und Framezeit im Ziel-Build beurteilen. Layouts in einem zweiten Eingabemodus testen. Für einen Agenten verweist Unity inzwischen auf den Unity CLI mit eigenem MCP-Modus. [Unity Learn](https://learn.unity.com/home) · [Unity CLI und MCP](https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli) |
+| Spiel direkt im Browser teilen | Phaser für 2D. PlayCanvas als Option für 3D im Browser | Erster Start auf Desktop und Handy, Fensterfokus, Touch, Audiostart, Seitenwechsel und erneuter Start. Einen echten spielbaren Link testen. [Phaser](https://www.phaser.io/oss/docs) · [PlayCanvas](https://developer.playcanvas.com/user-manual/) · [HTML5 auf itch.io](https://itch.io/docs/creators/html5) |
+| Eigene 3D-Welt und visueller Prototyp | Unreal Engine, Blueprints und Unreal Insights | Eine verpackte Version testen. Eingabe, Streaming, Speicher und Ladezeiten nach Profiling entscheiden. [Unreal Engine-Dokumentation](https://dev.epicgames.com/documentation/en-us/unreal-engine) |
+| Fortnite-Insel | UEFN, Geräte, Verse und Unreal MCP für UEFN | UEFN setzt einen unterstützten Windows-PC voraus. Runden, Geräte, Verse-Änderungen und den Live-Test in Fortnite abnehmen. [UEFN-Setup](https://dev.epicgames.com/documentation/fortnite/install-and-launch-fortnite-creative-and-unreal-editor-for-fortnite) · [UEFN-MCP](https://dev.epicgames.com/documentation/fortnite/uefn-mcp) · [Insel testen](https://dev.epicgames.com/documentation/en-us/fortnite/playtesting-your-island-in-unreal-editor-for-fortnite) |
+| Eigenständiges Spiel veröffentlichen | Plattform-Build plus itch.io oder Steam als Vertrieb | Store-Seite, Demo, Build, Controller, Text und Release prüfen. Steam und itch.io sind Vertriebswege, die mit verschiedenen Engines funktionieren. [Steam-Releaseprozess](https://partner.steamgames.com/doc/store/releasing) · [itch.io-Upload](https://itch.io/docs/creators/getting-started) |
+
+## Welche Anbindung lohnt sich für einen Agenten?
+
+- **Roblox**. Studio-MCP eignet sich für Szene, Skripte, Eingaben, Konsole und visuelle Prüfung. Rojo oder der Studio-Skriptexport eignen sich für Git-Diffs. Wähle pro Änderung eine Quelle für den Code. Die native Studio-Session liefert den Nachweis, ob die Spielwelt tatsächlich funktioniert. [Roblox Studio-MCP](https://create.roblox.com/docs/studio/mcp)
+- **Godot**. Für einen ersten Prototyp genügen Repo-Editor und Godot-CLI. Nutze die Kommandozeile zum Starten und Exportieren, den laufenden Editor für Wahrnehmung und Steuerung. Community-MCPs können später ergänzen. Prüfe Maintainer, Lizenz, verfügbare Werkzeuge und Verhalten in einer Kopie vor dem Einsatz. [Godot-CLI](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html) · [Beispiel in der Godot Asset Library](https://godotengine.org/asset-library/asset/5245)
+- **Unity**. Ältere MCP-Tutorials zeigen den Server im früheren Assistant-Paket. Für ein neues Setup die aktuelle Unity-CLI-Anleitung heranziehen. Scene- oder Inspector-Änderungen anschließend im Play Mode prüfen. [Unity-Migrationshinweis](https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli)
+- **UEFN**. Das offizielle Plugin ist ein Einstieg für Agenten an einer lokalen Insel. Prüfe nach Werkzeugaufrufen den Verse-Stand, dann den tatsächlich laufenden Fortnite-Testclient. [Epic zur UEFN-Anbindung](https://dev.epicgames.com/documentation/fortnite/uefn-mcp)
+- **Browser**. Spieleingaben und UI als echte Nutzeraktionen testen. Bei HTML-Oberflächen prüfen, dass Punkte und Neustart den sichtbaren Zustand ändern. Bei Canvas-Spielen zusätzlich den sichtbaren Spielzustand beobachten. [Playwright-Dokumentation](https://playwright.dev/docs/input)
+
+## Skills, die uns bei der Arbeit helfen
+
+1. **Spielkonzept und Prototyp** für genau eine zu prüfende Mechanik, ein Ziel und einen ersten wiederholbaren Durchlauf. Die Aufgabe endet mit einer beobachtbaren Veränderung im Spiel.
+2. **Engine und Eingabe** für Szenenstruktur, Zustandsübergänge, Kamera, Steuerung und reproduzierbare Einstellungen. Die Aufgabe endet mit einer Kompilierung und einem Lauf auf dem Zielgerät.
+3. **Playtest und Fehlersuche** für einen kleinen Reproduktionsfall, Build oder Seed, Eingaben und beobachtetes Ergebnis. Trenne vollständiges Spielen, gezielte Simulation und Sichtprüfung.
+4. **Release** für Testversion, Plattformkonto, Assets, Zielpublikum, Store-Seite und Rückweg zu einem stabilen Build. Verwende die aktuellen Anbieterquellen, da sich Regeln und Verfügbarkeit ändern.
+
+Für Roblox sind die integrierten Skills `rbx-docs-search`, `rbx-debug`, `rbx-unit-test`, `rbx-device-simulator-lua` und `rbx-perf-profiling` gute Anlaufstellen. Browser-Projekte profitieren von Browserautomation für Eingaben und Neustart. Lege beim Einsatz eines neuen Agents im Repo fest, welchen konkreten Prüfschritt er übernimmt. [Roblox Assistant Skills](https://create.roblox.com/docs/assistant/skills) · [Playwright-Eingaben](https://playwright.dev/docs/input)
+
+## Empfehlung für AI Game Studio
+
+Lava Runner auf Roblox weiter verbessern, weil Spielwelt und Studio-Tests schon existieren. Für ein eigenes exportierbares 2D-Spiel lässt sich dieselbe Entwurfsfrage in einem kleinen Godot-Prototyp prüfen. Eine browserbasierte Arcade-Idee mit sofort teilbarem Link passt zu Phaser. UEFN lohnt sich für eine eigene Fortnite-Insel, sobald ein geeigneter Windows-Rechner verfügbar ist. [Roblox-Handbuch](../roblox/PLAYBOOK.md) · [Eigene Spieltests](PLAYTESTS.md)
