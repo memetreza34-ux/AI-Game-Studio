@@ -1,6 +1,6 @@
 # AI Game Studio
 
-> **Lava Runner V5 · 30.11.2026:** Zwei optionale Bonusspuren belohnen einen sauberen Sprung und gutes Rutschen. Die goldene Münzspur führt weiter sicher zum Ziel. [Spielplan](docs/LAVA_RUNNER_PLAN.md) · [Teststand](docs/STATUS.md)
+> **Lava Runner V5 · 30.11.2026:** Zwei optionale Bonusspuren belohnen einen sauberen Sprung und gutes Rutschen. Die goldene Münzspur führt weiter sicher zum Ziel. [Studio-Dateien V2–V5](games/roblox/lava-tower/runner-v2/places) · [Spielplan](docs/LAVA_RUNNER_PLAN.md) · [Teststand](docs/STATUS.md)
 
 > **Lava Runner V3 · 30.11.2026:** Die vorhandene Roblox-Map lässt sich jetzt mit dem Spielcode dieses Repos als lokale Studio-Datei bauen. V3 ergänzt eine Fortschrittsanzeige, persönliche Laufergebnisse und eigene Münzen für jeden Läufer. [Build, Tests und Veröffentlichung](docs/ROBLOX_WORKFLOW.md) · [Analyse der Roblox-Top-10](docs/ROBLOX_BENCHMARK_2026-11-30.md) · [Projektstatus](docs/STATUS.md)
 

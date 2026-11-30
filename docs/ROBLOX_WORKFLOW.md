@@ -21,11 +21,11 @@ Das Community-Paket `roblox-suite` deckt Luau, Rojo und weitere Roblox-Themen ab
 
 ## Lava Runner lokal bauen und prüfen
 
-Vom Repo-Wurzelverzeichnis aus, mit der eigenen ursprünglichen `.rbxlx` oder einer V2-Spielkopie als Eingabe.
+Die [Studio-Dateien V2 bis V5](../games/roblox/lava-tower/runner-v2/places) lassen sich direkt in Roblox Studio öffnen. Zum reproduzierbaren Bau dient die versionierte V2-Spielkopie als Eingabe. Die folgenden Befehle laufen vom Repo-Wurzelverzeichnis aus.
 
 ```sh
 runner=games/roblox/lava-tower/runner-v2
-python3 "$runner/release/build_place.py" /Pfad/zur/lokalen-Map.rbxlx build/Lava-Runner-V5.rbxlx
+python3 "$runner/release/build_place.py" "$runner/places/Lava-Runner-V2.rbxlx" build/Lava-Runner-V5.rbxlx
 luau-compile --null "$runner"/src/shared/*.luau "$runner"/release/*.luau
 python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V5.rbxlx
 python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V5.rbxlx --bonus
@@ -33,6 +33,8 @@ python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V5.rbxlx --player
 ```
 
 Der Einzeltest verwendet Tastatureingaben für alle drei Übungen und den kompletten Lauf. Er prüft das persönliche Ergebnis und den Neustart nach einem Sturz. Mit `--bonus` nimmt er beide Bonusspuren und prüft zusätzlich die Abrechnung nach einem Manöver, beim direkten Berühren einer Bonusmünze und nach einem Treffer an der Schranke. Der Mehrspielertest positioniert zwei Studio-Avatare gezielt an derselben Münze und nacheinander am Ziel. Eine gemeinsame Runde mit echter Steuerung auf zwei Geräten gehört zur Abnahme.
+
+Die Prüfung von 50 Streckenvarianten steht in [studio_bonus_layouts.luau](../games/roblox/lava-tower/runner-v2/release/studio_bonus_layouts.luau). Starte das Skript in Studio mit `--task RunScript --localPlaceFile` für eine V5-Kopie und `--runScriptFile` für das Prüfsystem. Die Bestätigung im Output lautet `V5_LAYOUTS_PASS`.
 
 Unter Windows akzeptiert der Playtest `--studio` mit dem vollständigen Pfad zur Studio-EXE. Für Rojo `rojo sourcemap "$runner/release.project.json"` ausführen. Anschließend kann `rojo serve "$runner/release.project.json"` mit dem offiziellen Studio-Plugin in einer lokalen Kopie verwendet werden. Die Rojo-Zuordnung enthält Skripte. Die vorhandene Lava-Runner-Map liefert Track, Remotes, Konfiguration und die visuellen Objekte. [Dateibasierte Roblox-Workflows](https://create.roblox.com/docs/projects/file-based-workflows) · [Studio-Testmodi](https://create.roblox.com/docs/studio/testing-modes)
 
