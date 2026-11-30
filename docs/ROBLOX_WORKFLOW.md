@@ -25,13 +25,14 @@ Vom Repo-Wurzelverzeichnis aus, mit der eigenen ursprünglichen `.rbxlx` oder ei
 
 ```sh
 runner=games/roblox/lava-tower/runner-v2
-python3 "$runner/release/build_place.py" /Pfad/zur/lokalen-Map.rbxlx build/Lava-Runner-V4.rbxlx
+python3 "$runner/release/build_place.py" /Pfad/zur/lokalen-Map.rbxlx build/Lava-Runner-V5.rbxlx
 luau-compile --null "$runner"/src/shared/*.luau "$runner"/release/*.luau
-python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V4.rbxlx
-python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V4.rbxlx --players 2
+python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V5.rbxlx
+python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V5.rbxlx --bonus
+python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V5.rbxlx --players 2
 ```
 
-Der Einzeltest verwendet Tastatureingaben für alle drei Übungen und den kompletten Lauf. Er prüft das persönliche Ergebnis und den Neustart nach einem Sturz. Der Mehrspielertest positioniert zwei Studio-Avatare gezielt an derselben Münze und nacheinander am Ziel. So prüft er dieselben Ereignisse und Auszahlungen für beide Spieler. Eine gemeinsame Runde mit echter Steuerung auf zwei Geräten gehört zur Abnahme.
+Der Einzeltest verwendet Tastatureingaben für alle drei Übungen und den kompletten Lauf. Er prüft das persönliche Ergebnis und den Neustart nach einem Sturz. Mit `--bonus` nimmt er beide Bonusspuren und prüft zusätzlich die Abrechnung nach einem Manöver, beim direkten Berühren einer Bonusmünze und nach einem Treffer an der Schranke. Der Mehrspielertest positioniert zwei Studio-Avatare gezielt an derselben Münze und nacheinander am Ziel. Eine gemeinsame Runde mit echter Steuerung auf zwei Geräten gehört zur Abnahme.
 
 Unter Windows akzeptiert der Playtest `--studio` mit dem vollständigen Pfad zur Studio-EXE. Für Rojo `rojo sourcemap "$runner/release.project.json"` ausführen. Anschließend kann `rojo serve "$runner/release.project.json"` mit dem offiziellen Studio-Plugin in einer lokalen Kopie verwendet werden. Die Rojo-Zuordnung enthält Skripte. Die vorhandene Lava-Runner-Map liefert Track, Remotes, Konfiguration und die visuellen Objekte. [Dateibasierte Roblox-Workflows](https://create.roblox.com/docs/projects/file-based-workflows) · [Studio-Testmodi](https://create.roblox.com/docs/studio/testing-modes)
 

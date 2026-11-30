@@ -1,6 +1,6 @@
 # AI Game Studio
 
-> **Lava Runner V4 · 30.11.2026:** Der erste Lauf erklärt Spurwechsel, Sprung und Rutschen auf der Strecke. Im Ergebnis läuft der Countdown für den nächsten Start weiter. [Spielplan](docs/LAVA_RUNNER_PLAN.md) · [Teststand](docs/STATUS.md)
+> **Lava Runner V5 · 30.11.2026:** Zwei optionale Bonusspuren belohnen einen sauberen Sprung und gutes Rutschen. Die goldene Münzspur führt weiter sicher zum Ziel. [Spielplan](docs/LAVA_RUNNER_PLAN.md) · [Teststand](docs/STATUS.md)
 
 > **Lava Runner V3 · 30.11.2026:** Die vorhandene Roblox-Map lässt sich jetzt mit dem Spielcode dieses Repos als lokale Studio-Datei bauen. V3 ergänzt eine Fortschrittsanzeige, persönliche Laufergebnisse und eigene Münzen für jeden Läufer. [Build, Tests und Veröffentlichung](docs/ROBLOX_WORKFLOW.md) · [Analyse der Roblox-Top-10](docs/ROBLOX_BENCHMARK_2026-11-30.md) · [Projektstatus](docs/STATUS.md)
 

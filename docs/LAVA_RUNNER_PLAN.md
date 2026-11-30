@@ -26,7 +26,7 @@ Laufe auf drei Spuren vor der Lava davon. Wechsle die Spur, überspringe eine H�
 
 | Priorität | Idee | Wann sie sinnvoll wird |
 | --- | --- | --- |
-| 1 | Eine optionale Bonusspur mit erkennbaren Münzketten. Wer Hürden und Schranken beherrscht, bekommt eine zweite sinnvolle Route. | Neue Spieler verstehen die freie Hauptspur, erfahrene Spieler wünschen sich mehr Entscheidungen. |
+| 1 | V5 bietet zwei optionale Bonusspuren mit je drei lila Münzen. Ein sauberer Sprung und ein sauberes Rutschen machen die jeweilige Münzkette sammelbar. | Im Spieltest beobachten, ob erfahrene Spieler die Bonusspuren von sich aus ausprobieren. |
 | 2 | Tagesstrecke mit festem Kurs für alle, persönlicher Zeit und identischer Startausrüstung. | Gemeinsames Vergleichen ist gefragt und Zeitmessung sowie Speicherung funktionieren zuverlässig. |
 | 3 | Endloslauf mit längeren Erholungsstellen und stetig steigendem Tempo. | Spieler erreichen das bisherige Ziel regelmäßig und wollen längere Läufe. |
 | 4 | Verdienbare Farben für die Laufspur, später optional ein klar bepreistes kosmetisches Angebot. | Spieler kehren für die Strecke zurück. Die Gestaltung hat keinen Einfluss auf Trefferfläche, Tempo oder Wertung. |

@@ -1,6 +1,6 @@
 # Roblox Runner V2 – gameplay foundation (integration required)
 
-**Aktueller Build:** Das V4-Overlay liegt in `release/`. Es baut aus der vorhandenen Lava-Runner-Welt eine spielbare Studio-Datei. Siehe [Spielplan](../../../../docs/LAVA_RUNNER_PLAN.md), [Build- und Testbefehle](../../../../docs/ROBLOX_WORKFLOW.md) und [aktuellen Projektstatus](../../../../docs/STATUS.md).
+**Aktueller Build:** Das V5-Overlay liegt in `release/`. Es baut aus der vorhandenen Lava-Runner-Welt eine spielbare Studio-Datei. Siehe [Spielplan](../../../../docs/LAVA_RUNNER_PLAN.md), [Build- und Testbefehle](../../../../docs/ROBLOX_WORKFLOW.md) und [aktuellen Projektstatus](../../../../docs/STATUS.md).
 
 Die folgenden Abschnitte halten den ursprünglichen V2-Integrationsentwurf fest.
 

@@ -1,4 +1,5 @@
 local playerCount = 1
+local checkBonus = false
 local signal = Instance.new("RemoteEvent")
 signal.Name = "TemporaryReleaseCheck"
 signal.Parent = game:GetService("ReplicatedStorage")
@@ -12,12 +13,14 @@ local args = Test:GetTestArgs()
 if type(args) ~= "table" or args.name ~= "LavaRelease" then return end
 
 local reported, progressing, skills, retired, countdowns = {}, {}, {}, {}, {}
+local bonusResults = {}
 game.ReplicatedStorage.TemporaryReleaseCheck.OnServerEvent:Connect(function(player, message, ok)
     if message == "progress" then progressing[player] = true end
     if message == "result" then reported[player] = ok == true end
     if message == "skills" then skills[player] = ok == true end
     if message == "retired" then retired[player] = ok end
     if message == "countdown" then countdowns[player] = true end
+    if message == "bonus" then bonusResults[player] = ok end
 end)
 
 local function layout()
@@ -123,6 +126,34 @@ repeat
                 assert(firstCharacter.Humanoid.Health == firstCharacter.Humanoid.MaxHealth, "Practice obstacle did damage")
                 local root = firstCharacter.HumanoidRootPart
                 root:SetNetworkOwner(nil)
+                if args.bonus then
+                    local function expectNoBonus(coin, failure)
+                        local total = player.leaderstats.Coins.Value
+                        local touched = false
+                        local volume = coin.PickupVolume
+                        local connection = volume.Touched:Connect(function(hit)
+                            if hit.Parent == firstCharacter then touched = true end
+                        end)
+                        root.CFrame = CFrame.new(volume.Position + Vector3.new(0, volume.Size.Y / 2 + 4, 0))
+                        root.AssemblyLinearVelocity = Vector3.zero
+                        waitFor(function() return touched end, 2, "Unqualified player did not touch bonus coin")
+                        connection:Disconnect()
+                        task.wait(0.25)
+                        assert(player.leaderstats.Coins.Value == total, failure)
+                    end
+
+                    expectNoBonus(workspace.Coins.BonusCoin_jump_1, "Bonus was paid without crossing the hurdle")
+                    local humanoid = firstCharacter.Humanoid
+                    local health = humanoid.Health
+                    local gate = workspace.Obstacles.BonusObstacle_slide
+                    local standingY = 7 + humanoid.HipHeight + root.Size.Y / 2
+                    root.CFrame = CFrame.new(gate.Position.X, standingY, gate.Position.Z + 3)
+                    waitFor(function()
+                        root.AssemblyLinearVelocity = Vector3.new(0, 0, -34)
+                        return humanoid.Health < health
+                    end, 2, "Standing player did not hit the gate")
+                    expectNoBonus(workspace.Coins.BonusCoin_slide_1, "Bonus was paid after hitting the gate")
+                end
                 root.CFrame = CFrame.new(0, -6, 40)
                 root.AssemblyLinearVelocity = Vector3.zero
                 waitFor(function() return retired[player] == "fall" end, 4, "Missing personal fall result")
@@ -132,8 +163,11 @@ repeat
             end)
             recovery = if ok then true else tostring(failure)
         end
-        Test:EndTest({passed = reset and changed and (args.players == 2 or recovery == true),
-            players = summary, newRound = reset, recovery = recovery})
+        local bonus = bonusResults[Players:GetPlayers()[1]]
+        local bonusOK = not args.bonus or (bonus and bonus.jump == 3 and bonus.slide == 3
+            and bonus.total == 12 and bonus.hud)
+        Test:EndTest({passed = reset and changed and (args.players == 2 or recovery == true) and bonusOK == true,
+            players = summary, newRound = reset, recovery = recovery, bonus = bonus})
         return
     end
     if os.clock() >= deadline then
@@ -148,6 +182,7 @@ server.Parent = game.ServerScriptService
 local client = Instance.new("LocalScript")
 client.Name = "TemporaryReleaseClient"
 client:SetAttribute("UseKeyboard", playerCount == 1)
+client:SetAttribute("CheckBonus", checkBonus)
 client.Source = [=[
 local inputs = nil
 if script:GetAttribute("UseKeyboard") then
@@ -165,11 +200,16 @@ local humanoid = character:WaitForChild("Humanoid")
 local sawProgress = false
 local stageHints, practiceHits = {}, {}
 local roundsStarted = 0
+local checkBonus = script:GetAttribute("CheckBonus")
+local awarded = {jump = 0, slide = 0}
 
-remotes.PlayerActionEvent.OnClientEvent:Connect(function(action, name)
+remotes.PlayerActionEvent.OnClientEvent:Connect(function(action, name, _value, coin, isBonus)
     if action == "PracticeHit" then
         if roundsStarted == 1 then practiceHits[name] = true end
         if roundsStarted == 2 and name == "lanes" then check:FireServer("retired", "practice") end
+    elseif action == "CoinChime" and isBonus and typeof(coin) == "Instance" then
+        local move = string.match(coin.Name, "^BonusCoin_(%a+)_")
+        if move and awarded[move] then awarded[move] += 1 end
     end
 end)
 
@@ -196,6 +236,10 @@ remotes.RoundStateEvent.OnClientEvent:Connect(function(state, result, _lava, sta
         task.defer(function()
             local ok = sawProgress and status.TrackProgress.Fill.Size.X.Scale == 1
                 and string.find(status.WaveLabel.Text, "Ziel erreicht", 1, true) ~= nil
+            if checkBonus then
+                check:FireServer("bonus", {jump = awarded.jump, slide = awarded.slide, total = result.bonusCoins,
+                    hud = string.find(status.StatusLabel.Text, "Bonus", 1, true) ~= nil})
+            end
             check:FireServer("result", ok)
         end)
     elseif state == "RunResult" and result.failure == "fall" then
@@ -251,6 +295,16 @@ check:FireServer("skills", jumped and slid and stageHints.lanes and stageHints.j
     and not next(practiceHits))
 
 for _, z in ipairs(waveZs) do
+    local move = if z == -112 then "jump" elseif z == -240 then "slide" else nil
+    if checkBonus and move then
+        waitForZ(z + 34)
+        local obstacle = workspace.Obstacles:WaitForChild("BonusObstacle_" .. move)
+        changeLane(obstacle.Position.X)
+        waitForZ(z + 13)
+        tap(if move == "jump" then Enum.KeyCode.Space else Enum.KeyCode.S)
+        waitForZ(z - 24)
+        continue
+    end
     waitForZ(z + 25)
     local guide = nil
     for _, part in ipairs(coins:GetChildren()) do
@@ -272,7 +326,7 @@ if playerCount == 2 then
 end
 
 local test = game:GetService("StudioTestService")
-local arguments = {name = "LavaRelease", players = playerCount}
+local arguments = {name = "LavaRelease", players = playerCount, bonus = checkBonus}
 task.wait(2)
 local result
 if playerCount == 1 then

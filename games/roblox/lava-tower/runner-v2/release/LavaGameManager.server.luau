@@ -84,7 +84,10 @@ export type PlayerState = {
 }
 
 local playerStates: {[Player]: PlayerState} = {}
-type Run = {character: Model, root: BasePart, humanoid: Humanoid, distance: number, coins: number, failure: string?}
+type Run = {
+	character: Model, root: BasePart, humanoid: Humanoid, distance: number, coins: number,
+	bonusCoins: number, failure: string?,
+}
 local runs: {[Player]: Run} = {}
 
 local function getOrCreateState(player: Player): PlayerState
@@ -282,7 +285,7 @@ local function awardPowerUp(player: Player, powerType: string, duration: number)
 end
 
 -- 1. Coin Collection Handler with Rebirth & Pet Multipliers
-local function collectCoin(player: Player, coinPart: BasePart)
+local function collectCoin(player: Player, coinPart: BasePart, baseValue: number)
 	local run = runs[player]
 	if not run then return end
 
@@ -298,9 +301,10 @@ local function collectCoin(player: Player, coinPart: BasePart)
 
 	local rebirthMult = GameConfig.getRebirthMultiplier(currentRebirths)
 	local petMult = state.petCoinMultiplier or 1.0
-	local baseVal = if isDouble then 2 else 1
+	local baseVal = if isDouble then baseValue * 2 else baseValue
 	local finalValue = math.max(1, math.floor(baseVal * rebirthMult * petMult))
 	run.coins += finalValue
+	if baseValue > 1 then run.bonusCoins += finalValue end
 
 	if leaderstats then
 		local coins = leaderstats:FindFirstChild("Coins") :: IntValue?
@@ -311,7 +315,7 @@ local function collectCoin(player: Player, coinPart: BasePart)
 
 	state.comboStreak += 1
 	if playerActionEvent then
-		playerActionEvent:FireClient(player, "CoinChime", state.comboStreak, finalValue, coinPart)
+		playerActionEvent:FireClient(player, "CoinChime", state.comboStreak, finalValue, coinPart, baseValue > 1)
 	end
 end
 
@@ -390,7 +394,8 @@ local function finishRun(player: Player, won: boolean)
 	end
 	if roundStateEvent then
 		roundStateEvent:FireClient(player, "RunResult", {
-			won = won, distance = distance, coins = run.coins, newBest = newBest, failure = run.failure,
+			won = won, distance = distance, coins = run.coins, bonusCoins = run.bonusCoins,
+			newBest = newBest, failure = run.failure,
 		})
 	end
 end
@@ -658,19 +663,27 @@ local function coursePlayer(hit: BasePart): Player?
 	return if run and run.character == character then player else nil
 end
 
-local function setupRoundTriggers(obstacles: {[BasePart]: number}, coins: {BasePart})
+local function connectCoin(coin: BasePart, value: number, eligible: ((Player) -> boolean)?)
+	local collected: {[Player]: boolean} = {}
+	local volume = coin:FindFirstChild("PickupVolume")
+	local trigger = if volume and volume:IsA("BasePart") then volume else coin
+	trigger.Touched:Connect(function(hit: BasePart)
+		local player = coursePlayer(hit)
+		if player and not collected[player] and (not eligible or eligible(player)) then
+			collected[player] = true
+			collectCoin(player, coin, value)
+		end
+	end)
+end
+
+local function setupRoundTriggers(obstacles: {[BasePart]: number}, coins: {BasePart}, bonusRoutes: {RunnerCourse.BonusRoute})
 	for _, coin in ipairs(coins) do
-		local collected: {[Player]: boolean} = {}
-		coin.Touched:Connect(function(hit: BasePart)
-			local player = coursePlayer(hit)
-			if player and not collected[player] then
-				collected[player] = true
-				collectCoin(player, coin)
-			end
-		end)
+		connectCoin(coin, 1)
 	end
+	local hitsByObstacle: {[BasePart]: {[Player]: boolean}} = {}
 	for obstacle, damage in pairs(obstacles) do
 		local hitPlayers: {[Player]: boolean} = {}
+		hitsByObstacle[obstacle] = hitPlayers
 		local practiceAction = obstacle:GetAttribute("PracticeAction")
 		obstacle.Touched:Connect(function(hit: BasePart)
 			local player = coursePlayer(hit)
@@ -682,6 +695,36 @@ local function setupRoundTriggers(obstacles: {[BasePart]: number}, coins: {BaseP
 				handleObstacleHit(player, obstacle, damage)
 			end
 		end)
+	end
+
+	for _, route in ipairs(bonusRoutes) do
+		local cleared: {[Player]: boolean} = {}
+		local hitPlayers = hitsByObstacle[route.obstacle]
+		route.checkpoint.Touched:Connect(function(hit: BasePart)
+			local player = coursePlayer(hit)
+			if not player or cleared[player] or hitPlayers[player] then return end
+			local run = runs[player]
+			local root = run.root
+			local obstacle = route.obstacle
+			local offset = root.Position - obstacle.Position
+			if math.abs(offset.X) > 3 or math.abs(offset.Z) > 4 or root.AssemblyLinearVelocity.Z >= -8 then return end
+
+			if route.action == "jump" then
+				local hurdleTop = obstacle.Position.Y + obstacle.Size.Y / 2
+				cleared[player] = root.Position.Y - root.Size.Y / 2 > hurdleTop + 0.4
+			else
+				local head = run.character:FindFirstChild("Head")
+				local gateBottom = obstacle.Position.Y - obstacle.Size.Y / 2
+				if head and head:IsA("BasePart") then
+					cleared[player] = head.Position.Y + head.Size.Y / 2 <= gateBottom + 0.1
+				end
+			end
+		end)
+		for _, coin in ipairs(route.coins) do
+			connectCoin(coin, 2, function(player)
+				return cleared[player] == true and not hitPlayers[player]
+			end)
+		end
 	end
 end
 
@@ -734,8 +777,8 @@ task.spawn(function()
 		-- 1. Intermission in Safe Lobby
 		roundWinner = nil
 		resetPickups()
-		local obstacles, coins = course.renderRound(roundSeeds:NextInteger(1, 2147483646))
-		setupRoundTriggers(obstacles, coins)
+		local obstacles, coins, bonusRoutes = course.renderRound(roundSeeds:NextInteger(1, 2147483646))
+		setupRoundTriggers(obstacles, coins, bonusRoutes)
 
 		if chasingLava then
 			chasingLava.Position = Vector3.new(0, 14, LAVA_START_Z)
@@ -760,7 +803,7 @@ task.spawn(function()
 				hum.WalkSpeed = GameConfig.getUpgradeValue("BaseSpeed", state.upgrades.BaseSpeed or 0)
 				hum.UseJumpPower = true
 				hum.JumpPower = GameConfig.getUpgradeValue("JumpPower", state.upgrades.JumpPower or 0)
-				runs[player] = {character = char, root = hrp, humanoid = hum, distance = 0, coins = 0}
+				runs[player] = {character = char, root = hrp, humanoid = hum, distance = 0, coins = 0, bonusCoins = 0}
 				player:SetAttribute("LavaRunnerActive", true)
 			end
 		end

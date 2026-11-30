@@ -1,5 +1,13 @@
 # Aktueller Projektstatus
 
+## Lava Runner V5 · 30.11.2026
+
+- Die Strecke bietet in jeder Runde eine optionale Sprungspur und eine optionale Rutschspur. Schilder kennzeichnen beide vor dem Hindernis. Pro Spur sind drei lila Münzen zu je zwei Basismünzen verfügbar. Die Zusatzmünzen stehen im persönlichen Ergebnis.
+- Der Server prüft den sauberen Durchgang zum jeweiligen Hindernis. Die Auszahlung wird pro Spieler und Münze einmal gezählt. Der Sammelbereich hinter der Hürde reicht in den Landebogen. Die goldene Münzspur bleibt durchgehend frei.
+- Zwei automatisierte Studio-Bonusläufe erreichten jeweils das Ziel und sammelten drei lila Münzen je Spur für insgesamt zwölf Zusatzmünzen. Direktes Berühren der Münze hinter der Hürde und ein aufrechter Treffer an der Schranke führten zu keiner Auszahlung. Ein weiterer Lauf nahm die Goldroute bis ins Ziel. Der gezielte Zweispielertest bestätigte persönliche Münzen und unabhängige Siege.
+- In 50 generierten Studio-Strecken waren alle 400 goldenen Wellen frei. Bei allen 100 Bonusspuren lag die nächste Goldroute auf derselben oder einer Nachbarspur.
+- Der Test wurde mit einem Studio-Avatar und simulierter Tastatur ausgeführt. Ob neue Spieler die Bonusspuren selbst erkennen und auf einem echten Handy sicher erreichen, gehört in den nächsten Spieltest.
+
 ## Lava Runner V4 · 30.11.2026
 
 - Der [Spielplan](LAVA_RUNNER_PLAN.md) legt den gemeinsamen Hauptmodus, den Streckenaufbau, die Progression, denkbare weitere Modi und die Abnahme fest.

@@ -576,7 +576,10 @@ if roundStateEvent then
 			progressFill.Size = UDim2.fromScale(math.clamp(distance / GameConfig.TRACK_LENGTH, 0, 1), 1)
 			resultTitle = if p1.won then "Ziel erreicht" else lossTitles[tostring(p1.failure)] or "Lauf beendet"
 			waveLabel.Text = if p1.won then resultTitle .. " · +250 Münzen und 5 Gems" else resultTitle
-			statusLabel.Text = string.format("%d Studs  ·  %d Münzen im Lauf%s", distance, tonumber(p1.coins) or 0, if p1.newBest then "  ·  BESTLEISTUNG" else "")
+			local bonus = tonumber(p1.bonusCoins) or 0
+			local bonusText = if bonus > 0 then string.format(" (%d Bonus)", bonus) else ""
+			statusLabel.Text = string.format("%d Studs · %d Münzen%s%s", distance, tonumber(p1.coins) or 0,
+				bonusText, if p1.newBest then " · REKORD" else "")
 			waveLabel.TextColor3 = Color3.fromRGB(255, 215, 118)
 			bannerStroke.Color = Color3.fromRGB(255, 180, 80)
 			powerUpFrame.Visible = false
@@ -614,12 +617,14 @@ if powerUpEvent then
 end
 
 if playerActionEvent then
-	playerActionEvent.OnClientEvent:Connect(function(action: unknown, p1: unknown, p2: unknown, p3: unknown)
+	playerActionEvent.OnClientEvent:Connect(function(action: unknown, p1: unknown, p2: unknown, p3: unknown, isBonus: unknown)
 		if action == "CoinChime" then
 			if typeof(p3) == "Instance" and p3:IsA("BasePart") then p3.LocalTransparencyModifier = 1 end
 			local streak = typeof(p1) == "number" and p1 or 1
 			local val = typeof(p2) == "number" and p2 or 1
-			if streak >= GameConfig.FEVER_STREAK_THRESHOLD then
+			if isBonus == true then
+				showPopup(string.format("+%d BONUSMÜNZEN", val), Color3.fromRGB(228, 163, 255))
+			elseif streak >= GameConfig.FEVER_STREAK_THRESHOLD then
 				feverFrame.Visible = true
 				showPopup(string.format("🌈 FEVER MODE! %dER KOMBO! (+%d MÜNZEN)", streak, val), Color3.fromRGB(255, 100, 255))
 			elseif streak % 5 == 0 then
