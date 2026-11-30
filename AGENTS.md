@@ -1,5 +1,7 @@
 # Verbindliche Arbeitsanweisung für alle KI-Agents
 
+Für Roblox stehen `roblox-build`, `roblox-playtest` und `roblox-release` in `.agents/skills` zur Verfügung. Befehle und Studio-Verbindung stehen in [Roblox-Workflow](docs/ROBLOX_WORKFLOW.md).
+
 **Gilt für Codex, Claude Code, Cursor, ChatGPT, GitHub-Agents und menschliche Mitwirkende.**
 
 ## Reihenfolge vor jeder Änderung

@@ -1,5 +1,15 @@
 # Aktueller Projektstatus
 
+## Lava Runner V3 · 30.11.2026
+
+- Die Kopie der vorhandenen Lava-Runner-Map enthält faire Hinderniswellen, Hinweise für den Einstieg, Fortschritt bis zum Ziel, den richtigen Lava-Abstand und persönliche Laufergebnisse. Freunde können die gleichen Münzen jeweils für sich sammeln und unabhängig voneinander ins Ziel kommen.
+- Der Luau-Compiler, die Rojo-Zuordnung und die Skill-Dateien wurden geprüft. Der automatisierte Studio-Einzeltest erreichte das Ziel, zeigte das persönliche Ergebnis und beobachtete eine neue Strecke in der Folgerunde. Ergebnis des ersten bestätigten V3-Laufs: 34 Streckenmünzen, 560 Studs, ein Sieg.
+- Der gezielte Studio-Test mit zwei Spielern bestätigte dieselbe Münze für beide, zwei getrennte Siege mit je 560 Studs, die beiden HUDs und die Folgerunde. Dafür positionierte das Testskript die Avatare gezielt. Im vorangehenden parallelen Test mit simulierten Tastatureingaben schied ein Avatar vorzeitig aus. Ein vollständiger Lauf von zwei Personen auf eigenen Geräten steht aus.
+- Die Build- und Testbefehle stehen im [Roblox-Workflow](ROBLOX_WORKFLOW.md). Die Analyse umfasst [zehn Spiele aus der aktuellen Chart](ROBLOX_BENCHMARK_2026-11-30.md). Die vorhandene lokale Karte wird zum Bauen gebraucht.
+- Vor dem öffentlichen Roblox-Start stehen Geräte- und Nutzerfeedback, ein privater Test der Datenspeicherung und der Creator-Dashboard-Fragebogen an.
+
+## Runner-V2-Entwurf · 21.10.2026
+
 **Zuletzt aktualisiert:** 21.10.2026
 **Aktueller Fokus:** Bestehendes Roblox-Runner-Spiel im Subway-Surfers-Stil verbessern; kein Redesign als Tower-Spiel.
 

@@ -1,0 +1,28 @@
+{
+  "name": "LavaRunnerSources",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$ignoreUnknownInstances": true,
+      "LavaGameManager": { "$path": "release/LavaGameManager.server.luau" },
+      "RunnerCourse": { "$path": "release/RunnerCourse.luau" },
+      "RunnerV2": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Config": { "$path": "src/shared/Config.luau" },
+        "PatternDirector": { "$path": "src/shared/PatternDirector.luau" }
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$ignoreUnknownInstances": true,
+        "LavaHUD": { "$path": "release/LavaHUD.client.luau" },
+        "RunnerMovement": { "$path": "release/RunnerMovement.client.luau" }
+      }
+    }
+  }
+}

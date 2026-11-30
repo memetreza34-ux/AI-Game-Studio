@@ -1,5 +1,7 @@
 # Roblox Runner V2 – gameplay foundation (integration required)
 
+**Current integration:** The V3 source overlay is in `release/`. Build a `.rbxlx` from the existing Lava Runner place and use the automated Studio playtest. See the [Roblox workflow](../../../../docs/ROBLOX_WORKFLOW.md) and [current project status](../../../../docs/STATUS.md).
+
 **Purpose:** Improve the EXISTING Roblox endless runner that feels like Subway Surfers. Preserve its recognizable run / lane-change / jump / slide loop. Do not replace it with a tower game, a different map concept, or unrelated visuals.
 
 **State as of 2026-10-21:** Real Luau modules committed; **not connected** to the locally saved `.rbxlx` place. The GitHub repository still does not contain that place or its current scripts. No Roblox Studio test has been performed from this chat. This is an integration package, **not** a claim that the game is already upgraded.

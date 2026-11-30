@@ -12,6 +12,7 @@
 | D-006 | 13.10.2026 | Keine kostenpflichtigen Dienste oder Publikation ohne Eigentümerfreigabe | **Angenommen** | Finanzielle und rechtliche Kontrolle |
 | D-007 | 13.10.2026 | Source-Code/Assets-Lizenz | **Offen** | Eigentümer muss bewusste Entscheidung treffen; öffentlich ist nicht automatisch Open Source |
 | D-008 | 21.10.2026 | Bestehenden Roblox-Runner beibehalten und Gameplay statt Genre/Map-Konzept verändern; andere Plattformen vorerst zurückstellen | **Angenommen** | Direkte Nutzerentscheidung: Runner wie Subway Surfers bleibt; es fehlen Abwechslung, Schwierigkeit und besondere Momente |
+| D-009 | 30.11.2026 | V3 baut auf dem vorhandenen Lava-Runner auf, zeigt Fortschritt pro Spieler und lässt alle Teilnehmer bis zum eigenen Laufergebnis auf der Strecke | **Angenommen** | Der Eigentümer hat die Überarbeitung auf Basis der Roblox-Charts beauftragt. Die vorhandene Spielwelt dient als lokale Bauvorlage. |
 
 ## Entscheidungsformat für neue Entscheidungen
 

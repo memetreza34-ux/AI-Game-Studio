@@ -1,0 +1,42 @@
+# Roblox entwickeln, testen und veröffentlichen
+
+## Werkzeuge im Projekt
+
+| Bedarf | Werkzeug | Verwendung |
+| --- | --- | --- |
+| Spielwelt, Geräteansicht, Veröffentlichung | Roblox Studio | Lokale Spielkopie öffnen, Play und Geräte-Simulation nutzen. |
+| Agent im Studio | Offizieller Roblox Studio MCP | Assistant → MCP Servers → Studio als Server aktivieren. Die passende Schnellverbindung auswählen. Für Clients mit JSON-Konfiguration gibt es [`tools/studio-mcp.macos.json`](../tools/studio-mcp.macos.json). `list_roblox_studios` zeigt verbundene Fenster. |
+| Quellcode mit Studio verbinden | Rojo 7.7.1 | `rokit install` im Repo lädt die registrierte Version. `release.project.json` beschreibt das Skript-Overlay für eine bestehende Welt. |
+| Luau prüfen | Luau CLI | `luau-compile --null` prüft Luau-Syntax. Die Roblox-Laufzeit prüfen wir danach in Studio. |
+| Spielbare Datei reproduzieren | `release/build_place.py` | Verwendet die lokale Lava-Runner-Welt als Vorlage und schreibt eine separate `.rbxlx`. |
+| Spielrunde prüfen | `release/studio_playtest.py` | Startet eine temporäre Kopie in Studio und prüft Spielfluss und Ergebnis mit automatisierten Eingaben. |
+
+[Roblox Studio MCP](https://create.roblox.com/docs/studio/mcp) · [Studio-CLI](https://create.roblox.com/docs/studio/cli) · [Rojo 7.7.1](https://github.com/rojo-rbx/rojo/releases/tag/v7.7.1) · [Rokit](https://github.com/rojo-rbx/rokit) · [Luau CLI](https://github.com/luau-lang/luau/releases)
+
+## Skills für Agenten
+
+Im Repo liegen **`roblox-build`**, **`roblox-playtest`** und **`roblox-release`** unter `.agents/skills`. Für Roblox Studio selbst bietet Assistant eigene geprüfte Skills. Für dieses Projekt sind `rbx-docs-search`, `rbx-debug`, `rbx-device-simulator-lua`, `rbx-unit-test` und `rbx-perf-profiling` am nützlichsten. `rbx-scene-analysis` hilft bei Asset- und Szenenprüfungen. Bei konkreten Fragen zu Einstieg und Bindung hilft der Audit-Modus von `rbx-instrument-analytics`. [Roblox Assistant Skills](https://create.roblox.com/docs/assistant/skills)
+
+Das Community-Paket `roblox-suite` deckt Luau, Rojo und weitere Roblox-Themen ab. Für die aktuelle Map genügen die offiziellen Studio-Skills, die drei Anleitungen im Repo und das gepinnte Rojo. Wally ist erst bei Luau-Abhängigkeiten sinnvoll. [Community-Paket](https://github.com/nonlooped/roblox-suite) · [Wally](https://github.com/UpliftGames/wally)
+
+## Lava Runner lokal bauen und prüfen
+
+Vom Repo-Wurzelverzeichnis aus, mit der eigenen ursprünglichen `.rbxlx` oder einer V2-Spielkopie als Eingabe.
+
+```sh
+runner=games/roblox/lava-tower/runner-v2
+python3 "$runner/release/build_place.py" /Pfad/zur/lokalen-Map.rbxlx build/Lava-Runner-V3.rbxlx
+luau-compile --null "$runner"/src/shared/*.luau "$runner"/release/*.luau
+python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V3.rbxlx
+python3 "$runner/release/studio_playtest.py" build/Lava-Runner-V3.rbxlx --players 2
+```
+
+Der Einzeltest verwendet Tastatureingaben für den kompletten Lauf. Der Mehrspielertest positioniert zwei Studio-Avatare gezielt an derselben Münze und nacheinander am Ziel. So prüft er dieselben Ereignisse und Auszahlungen für beide Spieler. Eine gemeinsame Runde mit echter Steuerung auf zwei Geräten gehört zur Abnahme.
+
+Unter Windows akzeptiert der Playtest `--studio` mit dem vollständigen Pfad zur Studio-EXE. Für Rojo `rojo sourcemap "$runner/release.project.json"` ausführen. Anschließend kann `rojo serve "$runner/release.project.json"` mit dem offiziellen Studio-Plugin in einer lokalen Kopie verwendet werden. Die Rojo-Zuordnung enthält Skripte. Die vorhandene Lava-Runner-Map liefert Track, Remotes, Konfiguration und die visuellen Objekte. [Dateibasierte Roblox-Workflows](https://create.roblox.com/docs/projects/file-based-workflows) · [Studio-Testmodi](https://create.roblox.com/docs/studio/testing-modes)
+
+## Vorbereitung für einen Release
+
+1. Den lokalen Build mit Desktop-Steuerung und in der Telefonansicht prüfen. Den Einstieg, Spawn, Spurwechsel, Sprung, Rutschen, Münzen, Niederlage, Ziel, Wiederholung und zwei gleichzeitige Spieler testen. Bestehende Shop- und Inventarfenster gehören zur Geräteprüfung. Prüfen, ob die Sounds für das Ziel-Experience freigeschaltet sind und alle Assets verwendet werden dürfen.
+2. Mit Freigabe des Eigentümers einen eigenen, privaten Teststand in Studio anlegen. Speichern und Laden der Spielerwerte im Teststand prüfen. Feedback echter Spieler zum ersten Lauf aufnehmen, bevor öffentliche Sichtbarkeit gewählt wird.
+3. Zielgruppe, Titel, Icon, Beschreibung und Inhalte im Creator Dashboard behandeln. Die aktuellen Regeln für 16+ und für Kids/Select unterscheiden sich. Roblox verlangt für 16+ unter anderem einen Alterscheck, ein Konto in gutem Zustand und die passende Angabe im Fragebogen. Für Kids/Select gelten zusätzlich Identitätsprüfung, 2FA, eine Gebühren- oder Aboanforderung und eine Auswertung mit mindestens 100 qualifizierten eindeutigen Plays innerhalb von 60 Tagen. Der Eigentümer entscheidet über das gewünschte Publikum und mögliche Kosten. Stand 30.11.2026. [Veröffentlichen in Roblox](https://create.roblox.com/docs/production/publishing/publish-games-and-places) · [Publikumsregeln](https://create.roblox.com/docs/production/publishing/kids-and-select)

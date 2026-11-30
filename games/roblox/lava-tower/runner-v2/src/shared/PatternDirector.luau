@@ -7,9 +7,9 @@ PatternDirector.__index = PatternDirector
 local allowedTypes = {block = true, jump = true, slide = true, moving = true}
 local allowedPatterns = {single = true, double = true, jump = true, slide = true, mixed = true, coins = true, breather = true}
 
-local function tierAt(seconds)
-    local chosen, index = Config.Tiers[1], 1
-    for i, tier in ipairs(Config.Tiers) do
+local function tierAt(seconds, tiers)
+    local chosen, index = tiers[1], 1
+    for i, tier in ipairs(tiers) do
         if seconds >= tier.afterSeconds then
             chosen, index = tier, i
         end
@@ -21,9 +21,10 @@ local function isLane(value)
     return value == -1 or value == 0 or value == 1
 end
 
-function PatternDirector.new(seed)
+function PatternDirector.new(seed, tiers)
     local self = setmetatable({}, PatternDirector)
     self.random = Random.new(seed or 12345)
+    self.tiers = tiers or Config.Tiers
     self.waveCount = 0
     self.lastPattern = nil
     self.lastSafeLane = 0
@@ -71,7 +72,7 @@ end
 function PatternDirector:nextWave(elapsedSeconds)
     assert(type(elapsedSeconds) == "number" and elapsedSeconds >= 0, "elapsedSeconds must be >= 0")
     self.waveCount += 1
-    local tier, tierIndex = tierAt(elapsedSeconds)
+    local tier, tierIndex = tierAt(elapsedSeconds, self.tiers)
     local pattern = self:_pickPattern(tier)
     local safeLane = pattern == "breather" and self.lastSafeLane or self:_pickSafe()
     local obstacles = {}
