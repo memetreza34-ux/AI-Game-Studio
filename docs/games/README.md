@@ -19,4 +19,4 @@ Dies ist der Einstieg für kleine Runner, Plattformspiele und Arcade-Spiele. Die
 
 ## Hinweise zur Auswahl
 
-Die Videos wurden anhand zugänglicher Transkriptstellen, Kapitel und veröffentlichter Beschreibung oder Begleitmaterial bewertet. Die Reihenfolge folgt dem Nutzen für das aktuelle Projekt. Ein älteres Video kann für Spielgefühl relevant sein, während seine Editor-Menüs oder Installationsschritte inzwischen überholt sind. Bei veröffentlichten Spielen und Demos beziehen sich die Beobachtungen auf die ausdrücklich genannten Abschnitte.
+Zu allen 100 Videos wurden relevante Transkriptstellen geprüft. Kapitel, Videobeschreibungen und offizielle Dokumentation liefern zusätzlichen Kontext. Ein älteres Video kann für Spielgefühl relevant sein, während seine Editor-Menüs oder Installationsschritte inzwischen überholt sind. Bei veröffentlichten Spielen und Demos beziehen sich die Beobachtungen auf die ausdrücklich genannten Abschnitte.

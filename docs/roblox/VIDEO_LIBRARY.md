@@ -1,17 +1,17 @@
 # Videothek für Roblox-Entwicklung
 
-Stand 30. November 2026. Grundlage sind veröffentlichte Transkripte von Roblox Creators, Videobeschreibungen und begleitende Creator-Hub-Beiträge. Bei Videos ohne belegte Kapitel führt der Link zum Anfang. Die rechte Spalte beschreibt eine Anwendung für unsere Projekte. Plattformregeln und aktuelle API-Namen stehen im [Handbuch](PLAYBOOK.md) bei der jeweiligen Dokumentation. [Offizieller Transkriptindex](https://create.roblox.com/docs/videos)
+Stand 30. November 2026. Für alle 37 Videos wurden passende Stellen in den veröffentlichten Creator-Hub-Transkripten oder in YouTube-Untertiteln geprüft. Die rechte Spalte beschreibt eine Anwendung für unsere Projekte. Plattformregeln und aktuelle API-Namen stehen im [Handbuch](PLAYBOOK.md) bei der jeweiligen Dokumentation. [Offizieller Transkriptindex](https://create.roblox.com/docs/videos)
 
 ## Spielidee und Einstieg
 
 | Video | Was wir daraus übernehmen |
 | --- | --- |
-| [Design games on Roblox](https://www.youtube.com/watch?v=EvikDSBtaCc) | Spielidee, Spielschleife, Wiederspielwert und Erlösmodell als vier getrennte Entwurfsfragen behandeln. |
-| [Core Loops](https://www.youtube.com/watch?v=gkFKF9A-snY) | Eine Handlung pro Sekunde, ein wiederholbares Rundenziel und einen Grund für die nächste Runde definieren. |
-| [Prototyping](https://www.youtube.com/watch?v=wN4-AERPU9g) | Die riskanteste Spielidee zuerst in einem Wegwerfprototyp ausprobieren. |
-| [Studio Prototyping](https://www.youtube.com/watch?v=Q4Cec876KLU) | Platzhalter verwenden und in der echten Kameraansicht prüfen, wie sich die Bewegung anfühlt. |
-| [Onboarding Essentials](https://www.youtube.com/watch?v=XfxbdKtSbOI) | Den ersten erfolgreichen Moment bestimmen und beobachten, wie viele Neulinge ihn erreichen. |
-| [Onboarding Techniques](https://www.youtube.com/watch?v=dXqZC4x2Vn8) | Pfeile und Umgebungszeichen kombinieren. Erklärungen erst an der Aktion einblenden und bei Bedarf wiederholen. |
+| [Good Game Design on Roblox · 0:15](https://www.youtube.com/watch?v=EvikDSBtaCc&t=15s) | Spielidee, Spielschleife, Wiederspielwert und Erlösmodell als getrennte Entwurfsfragen behandeln. |
+| [Core Loops · 0:59](https://www.youtube.com/watch?v=gkFKF9A-snY&t=59s) | Eine wiederkehrende Handlung, ein Rundenziel und einen Grund für die nächste Runde definieren. |
+| [Prototyping · 0:20](https://www.youtube.com/watch?v=wN4-AERPU9g&t=20s) | Die riskanteste Spielidee zuerst in einem Wegwerfprototyp ausprobieren. |
+| [Studio Prototyping · 0:23](https://www.youtube.com/watch?v=Q4Cec876KLU&t=23s) | Mit Platzhaltern spielen und den Prototyp teilen, um früh Rückmeldung zur Bewegung zu bekommen. |
+| [Onboarding Essentials · 1:44](https://www.youtube.com/watch?v=XfxbdKtSbOI&t=104s) | Den ersten erfolgreichen Moment bestimmen und beobachten, wie viele Neulinge ihn erreichen. |
+| [Onboarding Techniques · 0:44](https://www.youtube.com/watch?v=dXqZC4x2Vn8&t=44s) | Pfeile und Umgebungszeichen kombinieren. Erklärungen erst an der Aktion einblenden und bei Bedarf wiederholen. |
 | [Roblox’ Koop-Vorlage · 1:24](https://www.youtube.com/watch?v=2XP882xARSQ&t=84s) | Eine gemeinsame Aufgabe mit direkter Rückmeldung entwerfen und mit zwei Personen ausprobieren. |
 | [Ein kleines Roblox-Team aus Sicht des Bungie-Mitgründers · 1:40](https://www.youtube.com/watch?v=Zn9u4sTNTag&t=100s) | Den Umfang so wählen, dass ein kleines Team eine vollständige Version bauen und mit echten Spielern verbessern kann. |
 
@@ -21,8 +21,8 @@ Stand 30. November 2026. Grundlage sind veröffentlichte Transkripte von Roblox 
 | --- | --- |
 | [Drei-Spuren-Level · 1:50](https://www.youtube.com/watch?v=fGaiAvh7Q-4&t=110s) | Sichtlinien und Entscheidungspunkte zuerst aufzeichnen. Die Methode lässt sich von der gezeigten Arena auf einen Runner übertragen. |
 | [Drei-Spuren-Level · Gestaltung ab 0:50](https://www.youtube.com/watch?v=-Q9mg1hyqMY&t=50s) | Bereiche visuell unterscheidbar machen. Die Gestaltung bringt Orientierung und lässt wichtige Silhouetten sichtbar. |
-| [Intro to World Building](https://www.youtube.com/watch?v=SgPU84AqpkY) | Die Welt mit wenigen wiederverwendbaren Bauteilen blocken, bevor Details hinzukommen. |
-| [Beleuchtung und Terrain](https://www.youtube.com/watch?v=XgkmKxyRuWE) | Eine einfache Lichtstimmung wählen und prüfen, ob Hindernisse auch in dunklen Abschnitten lesbar bleiben. |
+| [Intro to World Building · 4:23](https://www.youtube.com/watch?v=SgPU84AqpkY&t=263s) | Die Welt mit wenigen wiederverwendbaren Bauteilen blocken, bevor Details hinzukommen. |
+| [Beleuchtung und Terrain · 0:21](https://www.youtube.com/watch?v=XgkmKxyRuWE&t=21s) | Die Lichtstimmung vor der Detailarbeit wählen und prüfen, ob Hindernisse in dunklen Abschnitten lesbar bleiben. |
 | [Prozedurale Modelle · 2:10](https://www.youtube.com/watch?v=gu1iPJmyMgA&t=130s) | Wiederkehrende Deko als parametrisierbare Bauteile behandeln und Spielmaße separat kontrollieren. |
 | [Regeneffekte auf Roblox · 1:12](https://www.youtube.com/watch?v=awH9TlwM6d4&t=72s) | Bildschirm-Overlay, handgebaute Effekte und dynamische Partikel vorab abwägen. Bei einem Runner steht der Blick auf die Strecke im Vordergrund. |
 | [Eigene Kamera · 1:40](https://www.youtube.com/watch?v=qx7T7EDPqPA&t=100s) | Kameramodus und dessen Aktivierung klar trennen. Nach einem Lauf die normale Kamera zuverlässig wiederherstellen. |
@@ -32,8 +32,8 @@ Stand 30. November 2026. Grundlage sind veröffentlichte Transkripte von Roblox 
 
 | Video | Was wir daraus übernehmen |
 | --- | --- |
-| [UI/UX Essentials](https://www.youtube.com/watch?v=lOOvOIJoMi4) | Vom Ziel des Spielers ausgehen. Im Lauf nur Anzeigen behalten, die bei einer Entscheidung helfen. |
-| [Mobile UI/UX mit Roblox-Entwicklern](https://www.youtube.com/watch?v=BsyU-SJ9L-c) | Daumenbereiche und Displaygrößen am Gerät prüfen und Steuerelemente in echten Spielsituationen beobachten. |
+| [UI/UX Essentials · 9:34](https://www.youtube.com/watch?v=lOOvOIJoMi4&t=574s) | Vom Ziel des Spielers ausgehen. Im Lauf nur Anzeigen behalten, die bei einer Entscheidung helfen. |
+| [Mobile UI/UX mit Roblox-Entwicklern · 5:25](https://www.youtube.com/watch?v=BsyU-SJ9L-c&t=325s) | Daumenbereiche und Displaygrößen am Gerät prüfen und Steuerelemente in echten Spielsituationen beobachten. |
 | [Input Action System · 2:38](https://www.youtube.com/watch?v=Fg-Ksoa7b-s&t=158s) | Aktionen wie Springen oder Spurwechsel definieren. Tastatur, Touch und Controller binden an dieselbe Spiellogik an. |
 | [Hardware Testing Guide · 0:42](https://www.youtube.com/watch?v=m6zSJpk6neU&t=42s) | Neben Studio-Emulation ein echtes schwächeres Gerät verwenden. Die Bildzeit auch nach mehreren Minuten messen. |
 
@@ -67,4 +67,4 @@ Stand 30. November 2026. Grundlage sind veröffentlichte Transkripte von Roblox 
 | [Configs und Experimente · 1:03](https://www.youtube.com/watch?v=-CdXP025MvU&t=63s) | Werte konfigurierbar machen und bei ausreichenden Daten eine Variante gegen eine andere testen. |
 | [Rewarded Video Ads · 2:17](https://www.youtube.com/watch?v=R6HbXwyuHzY&t=137s) | Falls Werbung später sinnvoll wird, den Nutzen vorab klar benennen und den Kernablauf freiwillig werbefrei spielbar lassen. |
 | [Ads Manager · 2:54](https://www.youtube.com/watch?v=5HcH-9E7USc&t=174s) | Eine Kampagne mit einem konkreten Ziel, Kostenrahmen und Auswertung planen. |
-| [Roblox-Entwickler-Q&A zur Monetarisierung](https://www.youtube.com/watch?v=vQNJztcS2AI) | Vor einem Verkauf fragen, welchen nachvollziehbaren Nutzen ein Angebot für den Spieler hat. Aktuelle Regeln im Creator Hub prüfen. |
+| [Roblox-Entwickler-Q&A zur Monetarisierung · 10:13](https://www.youtube.com/watch?v=vQNJztcS2AI&t=613s) | Vor einem Verkauf fragen, welchen nachvollziehbaren Nutzen ein Angebot für den Spieler hat. Aktuelle Regeln im Creator Hub prüfen. |
